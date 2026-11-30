@@ -9,6 +9,7 @@ import fr from './locales/fr';
 import it from './locales/it';
 import ja from './locales/ja';
 import { FACTS, type Fact } from './game/facts';
+import { IS_PORTAL, portalLocale } from './portal';
 
 export type Lang = 'de' | 'en' | 'es' | 'pt' | 'fr' | 'it' | 'ja';
 export const LANGS: Lang[] = ['de', 'en', 'es', 'pt', 'fr', 'it', 'ja'];
@@ -39,7 +40,9 @@ export function notifyText(l: Lang): { title: string; body: string } {
 let lang: Lang = 'de';
 
 export function detectLang(): Lang {
-  const nav = ((typeof navigator !== 'undefined' && navigator.language) || 'de').toLowerCase();
+  // Portal-Fassung: Das Portal kennt die Sprache des Spielers; erst danach der Browser.
+  const portal = IS_PORTAL ? portalLocale() : null;
+  const nav = (portal || (typeof navigator !== 'undefined' && navigator.language) || 'de').toLowerCase();
   for (const l of LANGS) if (nav.startsWith(l)) return l;
   return 'en';
 }

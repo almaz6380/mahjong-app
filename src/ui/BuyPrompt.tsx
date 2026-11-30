@@ -9,6 +9,9 @@
 
 import { useSyncExternalStore } from 'react';
 import { Icon } from './Icon';
+import { VideoIcon, useRewardFree } from './VideoIcon';
+import { pt } from '../portal/texts';
+import { IS_PORTAL } from '../portal';
 import { t } from '../i18n';
 
 export type PayChoice = 'coins' | 'video' | null;
@@ -52,6 +55,7 @@ const getSnapshot = () => current;
 
 export function BuyPrompt() {
   const ask = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const free = IS_PORTAL && useRewardFree(); // Portal ohne Anzeigen: Belohnung ohne Video
   if (!ask) return null;
   return (
     <div className="overlay" onClick={() => answer(null)}>
@@ -63,7 +67,7 @@ export function BuyPrompt() {
           <span className="btn-ico"><Icon name="coin" /> {t('game.coinsBtn', { n: ask.cost })}</span>
         </button>
         <button className="big-btn ghost solid" onClick={() => answer('video')}>
-          <span className="btn-ico"><Icon name="video" /> {t('game.watchVideo')}</span>
+          <span className="btn-ico"><VideoIcon /> {free ? pt('free') : t('game.watchVideo')}</span>
         </button>
         <button className="text-btn" onClick={() => answer(null)}>
           {t('common.cancel')}

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { PinDigit } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
+import { VideoIcon } from '../../ui/VideoIcon';
 import { t } from '../../i18n';
 import { playTap, playInvalid, playWin } from '../../audio/sound';
 import { maybeShowInterstitialModes } from '../../ads/admob';
@@ -112,7 +113,7 @@ export function SudokuScreen({ api, onExit }: ModeProps) {
           ))}
         </div>
         <button onClick={hint} disabled={sel < 0}>
-          <span className="btn-ico"><Icon name="video" size={14} /> {t('mode.hint')}</span>
+          <span className="btn-ico"><VideoIcon size={14} /> {t('mode.hint')}</span>
         </button>
       </div>
 

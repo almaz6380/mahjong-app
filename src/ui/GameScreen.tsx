@@ -20,6 +20,10 @@ import { setAmbientLevel } from './SumiE';
 import { playTap, playMatch, playInvalid, playWin, playKoto } from '../audio/sound';
 import { t } from '../i18n';
 import type { PlacedTile } from '../game/engine';
+import { IS_PORTAL, setGameplay } from '../portal';
+import { pt } from '../portal/texts';
+import { rewardFailText } from './reward';
+import { VideoIcon, useRewardFree } from './VideoIcon';
 
 interface Api {
   useBooster: (t: BoosterType) => boolean;
@@ -98,11 +102,20 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   const [noShuffle, setNoShuffle] = useState(false); // Mischen kann nicht mehr helfen
   const [win, setWin] = useState<{ stars: number; coins: number; doubled: boolean } | null>(null);
   const winHandled = useRef(false);
+  // Portal ohne Anzeigen: Belohnung ohne Video. `IS_PORTAL &&` steht vorn, damit
+  // die Portal-Texte aus allen anderen Builds herausfallen.
+  const rewardFree = IS_PORTAL && useRewardFree();
 
   // Levelstart: Sumi-e-Motiv aktualisieren + Koto-Akzent (nicht beim Fortsetzen).
   useEffect(() => {
     if (mode === 'level') setAmbientLevel(level);
     if (!initial) playKoto();
+    // Portal-Fassung: Neue Spieler landen ohne Startseite direkt hier — ein Satz
+    // dazu, was zu tun ist (verzögert, sonst liegt er unter dem Ladebildschirm).
+    if (IS_PORTAL && mode === 'level' && level === 1 && progress.totalWins === 0) {
+      const id = setTimeout(() => showToast(pt('coach')), 1400);
+      return () => clearTimeout(id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -158,7 +171,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
       api.refillBooster(type, 1);
       showToast(t('game.rewardGranted', { b: t(BOOSTER_LABEL[type]) }));
     } else {
-      showToast(t(outcome === 'aborted' ? 'game.rewardAborted' : 'game.rewardUnavailable'));
+      showToast(rewardFailText(outcome));
     }
   }, [purchase, adBusy, api]);
 
@@ -219,7 +232,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
       api.markDoubleUsed();
       setWin({ ...win, doubled: true });
     } else {
-      showToast(t(outcome === 'aborted' ? 'game.rewardAborted' : 'game.rewardUnavailable'));
+      showToast(rewardFailText(outcome));
     }
   }, [win, api, adBusy, doubleAvailable]);
 
@@ -248,6 +261,12 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   useEffect(() => {
     if (!deadlock) setNoShuffle(false);
   }, [deadlock]);
+
+  // Portal-Fassung: Sieg-Karte und „Keine Züge" sind Pause, das Brett ist Spiel.
+  const pausiert = !!win || deadlock;
+  useEffect(() => {
+    setGameplay(!pausiert);
+  }, [pausiert]);
 
   const title = mode === 'daily' ? t('game.daily') : istMeister(level) ? t('level.master', { n: level }) : t('game.level', { n: level });
 
@@ -327,7 +346,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
             </button>
             <button className="big-btn ghost solid" onClick={buyWithVideo} disabled={adBusy}>
               <span className="btn-ico">
-                <Icon name="video" /> {adBusy ? t('game.videoLoading') : t('game.watchVideo')}
+                <VideoIcon /> {adBusy ? t('game.videoLoading') : rewardFree ? pt('free') : t('game.watchVideo')}
               </span>
             </button>
             <button className="text-btn" onClick={() => setPurchase(null)} disabled={adBusy}>
@@ -358,7 +377,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
             {!win.doubled && doubleAvailable && (
               <button className="big-btn ghost solid" onClick={doubleCoins} disabled={adBusy}>
                 <span className="btn-ico">
-                  <Icon name="video" /> {adBusy ? t('game.videoLoading') : t('game.doubleCoins')}
+                  <VideoIcon /> {adBusy ? t('game.videoLoading') : rewardFree ? pt('doubleFree') : t('game.doubleCoins')}
                 </span>
               </button>
             )}

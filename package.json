@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:crazygames": "vite build --mode crazygames && node scripts/check-crazygames.mjs",
+    "dev:crazygames": "vite --mode crazygames",
     "preview": "vite preview --host",
     "postinstall": "patch-package",
     "cap:sync": "npm run build && cap sync",

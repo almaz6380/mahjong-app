@@ -7,6 +7,7 @@ import { standings } from '../match4';
 import { type Difficulty } from '../ai';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
+import { VideoIcon } from '../../ui/VideoIcon';
 import { t } from '../../i18n';
 import { maybeShowInterstitialModes } from '../../ads/admob';
 import { presentFact } from '../../ui/FactHost';
@@ -172,7 +173,7 @@ export function Table4({
             <div className={'hint-line' + (tenpai ? ' tenpai' : '')}>
               {tenpai ? t('m4.tenpai') : t('m4.tapDiscard')} ·{' '}
               <button className="link" onClick={g4.hint}>
-                <span className="btn-ico"><Icon name="video" size={13} /> {t('game.hint')}</span>
+                <span className="btn-ico"><VideoIcon size={13} /> {t('game.hint')}</span>
               </button>
             </div>
           )}

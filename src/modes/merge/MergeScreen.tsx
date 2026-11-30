@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
+import { VideoIcon } from '../../ui/VideoIcon';
 import { t } from '../../i18n';
 import { playTap, playMatch, playWin } from '../../audio/sound';
 import { maybeShowInterstitialModes } from '../../ads/admob';
@@ -115,7 +116,7 @@ export function MergeScreen({ api, onExit }: ModeProps) {
 
       <div className="mode-foot">
         <button onClick={undo} disabled={!history.current.length}>
-          <span className="btn-ico"><Icon name="video" size={14} /> {t('mode.undo')}</span>
+          <span className="btn-ico"><VideoIcon size={14} /> {t('mode.undo')}</span>
         </button>
         <button onClick={restart}>{t('game.new')}</button>
       </div>

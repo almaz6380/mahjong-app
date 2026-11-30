@@ -18,8 +18,19 @@ export function setHapticsEnabled(on: boolean) {
 }
 
 let ctx: AudioContext | null = null;
+
+// Stummschaltung von außen (Portal-Fassung): die Ton-Einstellung des Portals
+// und laufende Anzeigen. Hat Vorrang vor dem Tonschalter im Spiel — der darf
+// den Ton nicht wieder einschalten, solange das Portal ihn abgestellt hat.
+let forcedMute = false;
+export function setForcedMute(on: boolean) {
+  forcedMute = on;
+  // Lange Klänge (Sieg-Windspiel) sofort abschneiden, nicht in die Anzeige hinein.
+  if (on && ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+}
+
 function ac(): AudioContext | null {
-  if (!enabled) return null;
+  if (!enabled || forcedMute) return null;
   try {
     if (!ctx) ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
