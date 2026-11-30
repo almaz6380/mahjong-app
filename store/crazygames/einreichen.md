@@ -1,0 +1,65 @@
+# Mahjong Royale bei CrazyGames einreichen
+
+Alles zum Kopieren. Eingereicht wird unter **https://developer.crazygames.com/games → „Submit a game"**
+(Konto dort anlegen; das geht nur von Hand). Die Feldnamen im Formular können leicht abweichen.
+
+## Dateien
+
+| Was | Datei |
+|---|---|
+| Spiel (ZIP, `index.html` liegt ganz oben) | `out/crazygames/mahjong-royale-crazygames.zip` |
+| Cover quer 16:9 | `store/crazygames/cover-landscape-1920x1080.png` |
+| Cover hoch 2:3 | `store/crazygames/cover-portrait-800x1200.png` |
+| Cover quadratisch | `store/crazygames/cover-square-800x800.png` |
+| Vorschauvideo quer | `out/crazygames/preview-landscape-1920x1080.mp4` |
+| Vorschauvideo hoch | `out/crazygames/preview-portrait-1080x1620.mp4` |
+
+Neu erzeugen: `npm run build:crazygames && node scripts/crazygames/media.mjs`
+(`out/` liegt nicht im Repo — Videos und ZIP entstehen bei jedem Lauf neu).
+
+## Texte (Englisch ist Pflicht)
+
+**Name:** Mahjong Royale
+⚠ Auf CrazyGames gibt es bereits „Mahjong Royal" (ohne e, Entwickler inlogic.sk — am 30.11.2026 nachgesehen).
+Das Portal lehnt Namen ab, die sich leicht verwechseln lassen. Siehe CLAUDE.md, Abschnitt „CrazyGames".
+
+**Category:** Puzzle (Unterkategorie Mahjong, falls wählbar)
+
+**Tags:** mahjong, solitaire, matching, board, puzzle, relaxing
+
+**Description:**
+
+> Mahjong Royale is a calm, carefully crafted Mahjong Solitaire with 999 levels across 20 worlds. Match pairs of free tiles to clear boards shaped like turtles, towers, dragons and butterflies — every board starts out solvable. Earn up to three stars per level, open the world chests, fill your myth album and unlock new tile designs with the coins you win.
+>
+> In the mood for something else? Try Mahjong Connect, Avalanche, the rotatable 3D tile tower, Tile Match, Time Attack, Mahjong 2048, Match-3, Pairs or Sudoku with circle tiles. Relax in Zen mode without a timer, climb the 300 floors of the Pagoda — or sit down at the table for 4-player Mahjong and Japanese Riichi against the computer.
+>
+> A daily challenge, a daily event and seasonal festival boards give you a reason to come back. Available in 7 languages.
+
+**Controls:**
+
+> Mouse or touch only. Click two matching free tiles to remove them. A tile is free when no tile lies on top of it and its left or right side is open. Below the board: New (fresh board), Undo, Hint and Shuffle.
+
+## Fragen im Formular
+
+| Frage | Antwort |
+|---|---|
+| Engine / Technik | HTML5 (JavaScript, React) |
+| SDK eingebaut? | Ja, HTML5 SDK v3 (gameplayStart/Stop, Anzeigen nur über das SDK) |
+| Für Handys geeignet? | Ja |
+| Ausrichtung am Handy | Hochformat (portrait) |
+| Ausrichtung am Rechner | Querformat — das Spiel füllt den Rahmen selbst aus |
+| Mehrspieler | Nein (Gegner in 4-Spieler/Riichi sind Computer) |
+| Käufe im Spiel | Nein |
+| Eigener Login / Konto | Nein |
+| Für Kinder gemacht | Nein (für alle Altersgruppen unbedenklich, aber kein Kinderspiel) |
+| Schon woanders veröffentlicht | Ja: App Store und Google Play („Mahjong Royale") |
+| Spielstand | Wird lokal gespeichert (localStorage); kein eigener Server |
+
+## Ablauf danach
+
+1. CrazyGames prüft das Spiel von Hand (QA).
+2. **Basic Launch:** 7–21 Tage Testlauf mit kleinem Publikum, **ohne Werbung und ohne Einnahmen**. Gemessen werden
+   Spielzeit je Runde (gut: 10+ Minuten), Rückkehr am nächsten Tag (gut: 10–15 %), Anteil der Besucher, die
+   mindestens 1 Minute spielen (gut: 80 %+) und Klickrate auf das Titelbild.
+3. Sind die Zahlen gut, lädt CrazyGames zum **Full Launch** ein — erst dann laufen Anzeigen und es gibt Geld
+   (Auszahlung ab 100 €). Dieselbe Datei reicht dafür: Die Anzeigen schalten sich von selbst ein.

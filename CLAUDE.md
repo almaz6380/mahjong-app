@@ -495,6 +495,56 @@ Deshalb liegt das Web-Bundle **zusätzlich** im Repo `almaz6380.github.io` unter
 `src/duel/net.ts` nimmt auf `*.github.io` fest `DUEL_HOST` (CORS am Worker steht auf `*`).
 Pfade im Bundle müssen relativ bleiben (`./splash.webp`), sonst 404 unter dem Unterordner.
 
+## CrazyGames (Portal-Fassung, seit 30.11.2026 — Branch `claude/crazygames-portal`)
+
+Zweck: Reichweite ohne eigenes Werbebudget. CrazyGames ist ein Spieleportal im Browser (nicht exklusiv,
+die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals. **Stand: gebaut und geprüft, NICHT
+eingereicht** — das Einreichen geht nur mit Josefs Konto (developer.crazygames.com).
+
+```
+npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (79 Prüfungen)
+node scripts/crazygames/media.mjs     # 3 Cover (store/crazygames/), 2 Vorschauvideos + ZIP (out/crazygames/)
+npm run dev:crazygames                # Portal-Fassung im Dev-Server (SDK läuft auf localhost im Modus „local")
+```
+Texte und Antworten fürs Formular: `store/crazygames/einreichen.md`.
+
+**Der Schalter:** `IS_PORTAL` in `src/portal/index.ts` (aus `import.meta.env.VITE_PORTAL`, gesetzt in
+`vite.config.ts`). Im normalen Build und in den Store-Apps ist er zur Bauzeit `false`, der Portal-Code
+fällt beim Bündeln heraus — `check-crazygames.mjs` misst das an `dist/`. Portal-Texte stehen deshalb in
+`src/portal/texts.ts` und NICHT in `i18n.ts`/`locales/*`.
+
+**Zwei Stufen beim Portal — daran hängt das Verhalten der Belohnungen:**
+1. *Basic Launch* (7–21 Tage, kleines Publikum): Anzeigen sind abgeschaltet, jede Anfrage endet mit
+   `adsDisabled`, keine Einnahmen. Gemessen werden Spielzeit, Rückkehr am Folgetag, Anteil der Besucher mit
+   ≥1 Minute Spiel und die Klickrate aufs Cover. Ein „Video ansehen"-Knopf ohne Wirkung ist Ablehnungsgrund.
+   → Sind Anzeigen aus, gibt es die Belohnung **ohne Video** und der Knopf heißt „Gratis" (`rewardIsFree`,
+   `VideoIcon`). Zwischenanzeigen werden dann gar nicht erst angefragt.
+2. *Full Launch* (nur auf Einladung nach guten Zahlen): Anzeigen an, Auszahlung ab 100 €. **Derselbe Build
+   reicht** — er erkennt die Stufe am SDK (`initInfo.launchFlow`, sonst an der ersten Antwort).
+
+**Was die Portal-Fassung weglässt bzw. ändert** (jeweils eine Vorgabe von docs.crazygames.com):
+AdMob, Käufe (Shop zeigt stattdessen „Gratis-Münzen per Video", höchstens 3 am Tag), Cloudflare-Zähler,
+Service Worker/PWA, AdSense-Meta, „Mehr von WellApps", Store- und Rechtslinks (stattdessen ein Satz zum
+Datenschutz), Mitteilungs-Schalter, **Duell** (eigener Server + Einladungslinks auf die eigene Seite).
+Neue Spieler landen direkt in Level 1 (Vorgabe „direkt ins Spiel", und das Portal misst den Einstieg).
+
+**Drei Dinge, die Zeit kosten würden:**
+- **Bühne (`buehneEinpassen`):** Das Spiel ist für Hochkant gebaut; im flachen 16:9-Rahmen (ab 821×462)
+  passten Startseite, Connect, 2048, Match-3 und Sudoku nicht. Statt 25 Ansichten umzubauen, wird `#root`
+  als Ganzes eingepasst (unter 640 px Höhe verkleinert, über 800 px vergrößert). Folge:
+  `getBoundingClientRect()` liefert skalierte Maße — `Board.tsx` teilt durch `stageScale()`. Wer neu so
+  misst, muss dasselbe tun. `backdrop-filter` ist im Portal aus (spiegelt unter der Bühne den Hintergrund).
+- **Das SDK drosselt sich selbst** (gameplayStart/Stop: 1 Aufruf je Sekunde, zu frühe werden verworfen).
+  Deshalb geht der Spielzustand nie direkt hinaus, sondern über `setGameplay()` → `abgleichen()`.
+- **Chromium kommt in der Cloud nicht ins Netz** — das echte SDK lässt sich dort nur testen, indem man die
+  Datei mit `curl` holt und per `route.fulfill` ausliefert. Das Prüfskript nutzt eine Nachbildung
+  (`scripts/crazygames-sdk-mock.js`); einmal gegen das echte SDK v3 (Modus „local") gegengeprüft.
+
+⚠ **Name:** Auf dem Portal gibt es schon „Mahjong Royal" (ohne e, inlogic.sk; am 30.11.2026 nachgesehen).
+Das Portal lehnt verwechselbare Namen ab — vor dem Einreichen entscheiden, ob ein Zusatz dazukommt.
+
+**Nicht geprüft:** das Verhalten im echten Portal-Rahmen (Vorschau im Entwickler-Bereich) und Safari.
+
 ## WICHTIG: patch-package
 
 `patches/@capacitor-community+admob+6.2.0.patch` ist eine echte UMP-3.x-Portierung (GDPR-Consent).
