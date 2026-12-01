@@ -495,7 +495,7 @@ Deshalb liegt das Web-Bundle **zusätzlich** im Repo `almaz6380.github.io` unter
 `src/duel/net.ts` nimmt auf `*.github.io` fest `DUEL_HOST` (CORS am Worker steht auf `*`).
 Pfade im Bundle müssen relativ bleiben (`./splash.webp`), sonst 404 unter dem Unterordner.
 
-## CrazyGames (Portal-Fassung, seit 30.11.2026 — Branch `claude/crazygames-portal`)
+## CrazyGames (Portal-Fassung, seit 30.11.2026)
 
 Zweck: Reichweite ohne eigenes Werbebudget. CrazyGames ist ein Spieleportal im Browser (nicht exklusiv,
 die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals.
@@ -506,8 +506,8 @@ developer.crazygames.com → My Games), Game ID **192824**, Build `c6ae4edf-4d2a
 Spielstart, 3 s Ladezeit. Im Formular gewählt: Engine HTML5, Spielstand „Yes, using the Data Module from the
 CrazyGames SDK", Handy ja (Hochformat), kein Mehrspieler, Ton-Stummschaltung über das SDK ja; als Werkzeuge
 Claude und Gemini angegeben. Hochgeladen wird KEIN ZIP, sondern der entpackte Inhalt (index.html + assets/).
-⚠ Der Code liegt bis auf Weiteres NUR auf diesem Branch, nicht auf `main`. Ein Update für das Portal
-(„Submit new version") wird also von hier gebaut.
+Der Code liegt seit 01.12.2026 auf `main` (Josefs Ja). Der Branch `claude/crazygames-portal` bleibt stehen:
+Die Download-Links, die Josef für ZIP, Cover und Videos bekommen hat, zeigen auf ihn.
 
 ```
 npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (89 Prüfungen)
