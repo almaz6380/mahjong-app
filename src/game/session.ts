@@ -1,4 +1,4 @@
-import { Preferences } from '@capacitor/preferences';
+import { Preferences } from './storage';
 import type { PlacedTile } from './engine';
 
 // Laufendes Spiel sichern, damit man nach App-Neustart „Fortsetzen" kann.

@@ -12,7 +12,11 @@
 //   muteAudio   Ton-Einstellung des Portals beim Start
 //   locale      z. B. 'en-US'
 //   environment 'crazygames' | 'disabled'
+//   data        Startinhalt des Data-Moduls, z. B. { 'mahjong.progress.v1': '{…}' }
+//   dataOff     true = Data-Modul abgeschaltet (wie ohne die Angabe im Formular)
 // Protokoll aller Aufrufe: window.__cg (Array von Zeichenketten).
+// Das Data-Modul liegt wie beim echten SDK für Gäste im localStorage (Präfix
+// „cgdata."), übersteht also ein Neuladen.
 (() => {
   const cfg = Object.assign(
     { ads: 'ok', launchFlow: 'full', muteAudio: false, locale: 'en-US', environment: 'crazygames', adMs: 250 },
@@ -37,8 +41,28 @@
     };
   };
 
+  const DP = 'cgdata.';
+  if (cfg.data && !localStorage.getItem(DP + '__gesetzt')) {
+    for (const [k, v] of Object.entries(cfg.data)) localStorage.setItem(DP + k, v);
+    localStorage.setItem(DP + '__gesetzt', '1');
+  }
+  const dataAn = () => {
+    need();
+    if (cfg.dataOff) throw new Error('Data module is disabled');
+  };
+  const data = {
+    getItem: (k) => (dataAn(), localStorage.getItem(DP + k)),
+    setItem: (k, v) => (dataAn(), say('data.set:' + k), localStorage.setItem(DP + k, String(v))),
+    removeItem: (k) => (dataAn(), say('data.remove:' + k), localStorage.removeItem(DP + k)),
+    clear: () => dataAn(),
+  };
+
   window.CrazyGames = {
     SDK: {
+      get data() {
+        if (cfg.environment === 'disabled') throw new Error('sdkDisabled');
+        return data;
+      },
       init: async () => {
         await new Promise((r) => setTimeout(r, 30));
         inited = true;

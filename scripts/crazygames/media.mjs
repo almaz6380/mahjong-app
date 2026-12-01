@@ -124,8 +124,11 @@ if (was === 'alles' || was === 'video') {
       const ctx = await browser.newContext({ viewport: { width: F.w, height: F.h }, deviceScaleFactor: DSF, locale: 'en-US' });
       await ctx.route('https://sdk.crazygames.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: MOCK }));
       await ctx.addInitScript((level) => {
-        window.__cgConfig = { ads: 'ok' };
-        localStorage.setItem('CapacitorStorage.mahjong.progress.v1', JSON.stringify({ level, totalWins: level - 1, coins: 480, lang: 'en', showFacts: false }));
+        // Der Spielstand liegt in der Portal-Fassung im Data-Modul des SDK (src/game/storage.ts).
+        window.__cgConfig = {
+          ads: 'ok',
+          data: { 'mahjong.progress.v1': JSON.stringify({ level, totalWins: level - 1, coins: 480, lang: 'en', showFacts: false }) },
+        };
       }, level);
       const page = await ctx.newPage();
       await page.goto(BASE, { waitUntil: 'load' });

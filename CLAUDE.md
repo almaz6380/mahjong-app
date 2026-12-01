@@ -502,7 +502,7 @@ die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals. **Stand: gebau
 eingereicht** — das Einreichen geht nur mit Josefs Konto (developer.crazygames.com).
 
 ```
-npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (79 Prüfungen)
+npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (89 Prüfungen)
 node scripts/crazygames/media.mjs     # 3 Cover (store/crazygames/), 2 Vorschauvideos + ZIP (out/crazygames/)
 npm run dev:crazygames                # Portal-Fassung im Dev-Server (SDK läuft auf localhost im Modus „local")
 ```
@@ -527,6 +527,12 @@ AdMob, Käufe (Shop zeigt stattdessen „Gratis-Münzen per Video", höchstens 3
 Service Worker/PWA, AdSense-Meta, „Mehr von WellApps", Store- und Rechtslinks (stattdessen ein Satz zum
 Datenschutz), Mitteilungs-Schalter, **Duell** (eigener Server + Einladungslinks auf die eigene Seite).
 Neue Spieler landen direkt in Level 1 (Vorgabe „direkt ins Spiel", und das Portal misst den Einstieg).
+
+**Spielstand:** In der Portal-Fassung liegt er im **Data-Modul des SDK** (`src/game/storage.ts` →
+`portalData()`), nicht im localStorage — so wandert er mit dem CrazyGames-Konto mit. Im Einreich-Formular muss
+dazu **„Yes, using the Data Module from the CrazyGames SDK"** gewählt sein, sonst schaltet das Portal das Modul
+ab. Für den Fall prüft `portalData()` beim ersten Zugriff mit einer Schreib-Lese-Probe und bleibt sonst lokal;
+ein lokaler Stand wird einmal ins Data-Modul übertragen, wenn dort nichts liegt.
 
 **Drei Dinge, die Zeit kosten würden:**
 - **Bühne (`buehneEinpassen`):** Das Spiel ist für Hochkant gebaut; im flachen 16:9-Rahmen (ab 821×462)

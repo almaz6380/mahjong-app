@@ -114,8 +114,13 @@ const BASE = `http://127.0.0.1:${server.address().port}/`
 const browser = await chromium.launch({ executablePath: findChrome(), args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-/** Öffnet das Spiel in einem frischen Browserprofil. cfg → window.__cgConfig. */
-async function oeffne({ cfg = {}, sdk = 'mock', progress = null, size = [907, 510] } = {}) {
+/**
+ * Öffnet das Spiel in einem frischen Browserprofil. cfg → window.__cgConfig.
+ * `progress` = Spielstand im Speicher des Portals (Data-Modul),
+ * `lokal`    = Spielstand im localStorage (wie in der normalen Web-Fassung).
+ */
+async function oeffne({ cfg = {}, sdk = 'mock', progress = null, lokal = null, size = [907, 510] } = {}) {
+  if (progress) cfg = { ...cfg, data: { 'mahjong.progress.v1': JSON.stringify(progress) } };
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, locale: 'en-US' })
   const fremde = []
   await ctx.route('**/*', (route) => {
@@ -128,7 +133,7 @@ async function oeffne({ cfg = {}, sdk = 'mock', progress = null, size = [907, 51
     return route.abort()
   })
   await ctx.addInitScript(
-    ({ cfg, progress }) => {
+    ({ cfg, lokal }) => {
       window.__cgConfig = cfg
       // Töne zählen: Die Stummschaltung des Portals ist nur so von außen messbar.
       window.__toene = 0
@@ -140,10 +145,10 @@ async function oeffne({ cfg = {}, sdk = 'mock', progress = null, size = [907, 51
           return orig.call(this)
         }
       }
-      if (progress && !localStorage.getItem('CapacitorStorage.mahjong.progress.v1'))
-        localStorage.setItem('CapacitorStorage.mahjong.progress.v1', JSON.stringify(progress))
+      if (lokal && !localStorage.getItem('CapacitorStorage.mahjong.progress.v1'))
+        localStorage.setItem('CapacitorStorage.mahjong.progress.v1', JSON.stringify(lokal))
     },
-    { cfg, progress },
+    { cfg, lokal },
   )
   const page = await ctx.newPage()
   const fehler = []
@@ -294,6 +299,17 @@ console.log('\n— A: neuer Spieler, Anzeigen an —')
   await knopf(s.page, /Watch video/)
   await sleep(800)
   check(await sichtbar(s.page, /Back tomorrow/), 'nach 3 Videos am Tag: „Morgen wieder"')
+  // Spielstand: muss im Speicher des Portals liegen, nicht im Browser nebenher.
+  log = await s.log()
+  check(log.includes('data.set:mahjong.progress.v1'), 'Spielstand geht ins Data-Modul des Portals')
+  check(
+    (await s.page.evaluate(() => localStorage.getItem('CapacitorStorage.mahjong.progress.v1'))) === null,
+    'kein zweiter Spielstand im localStorage',
+  )
+  await s.page.reload({ waitUntil: 'load' })
+  await s.page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 15000 }).catch(() => {})
+  await sleep(600)
+  check(!!(await s.page.$('.home')) && (await sichtbar(s.page, /Level 3/)), 'nach Neuladen ist der Stand noch da (Level 3)')
   check(s.fremde.length === 0, `keine Anfrage an fremde Adressen${s.fremde.length ? ': ' + s.fremde.join(', ') : ''}`)
   check(s.fehler.length === 0, `keine Skriptfehler${s.fehler.length ? ': ' + s.fehler[0] : ''}`)
   await s.ctx.close()
@@ -379,6 +395,27 @@ console.log('\n— F: wiederkehrender Spieler, Sprache —')
   await m.page.evaluate(() => document.querySelector('.board .tile.free')?.click())
   await sleep(150)
   check((await m.page.evaluate(() => window.__toene)) === vorher, 'Portal startet stumm: Spiel bleibt stumm')
+  await m.ctx.close()
+}
+
+// --- Fall G: Spielstand, wenn das Data-Modul fehlt oder leer ist ---------------
+console.log('\n— G: Spielstand ohne bzw. mit leerem Data-Modul —')
+{
+  // Data-Modul abgeschaltet (z. B. Formular falsch ausgefüllt): lokal weiterspeichern statt Stand verlieren.
+  const s = await oeffne({ cfg: { dataOff: true } })
+  check(await loese(s.page), 'Data-Modul abgeschaltet: Spiel läuft')
+  await sleep(600)
+  check(
+    /"totalWins":1/.test((await s.page.evaluate(() => localStorage.getItem('CapacitorStorage.mahjong.progress.v1'))) || ''),
+    '… und der Stand wird ersatzweise lokal gespeichert',
+  )
+  check(s.fehler.length === 0, 'keine Skriptfehler')
+  await s.ctx.close()
+  // Lokaler Stand vorhanden, Data-Modul leer: einmal hinübertragen.
+  const m = await oeffne({ lokal: { level: 9, totalWins: 8, coins: 200 } })
+  check(!!(await m.page.$('.home')) && (await sichtbar(m.page, /Level 9/)), 'lokaler Stand wird übernommen (Level 9)')
+  const log = await m.log()
+  check(log.includes('data.set:mahjong.progress.v1'), '… und ins Data-Modul übertragen')
   await m.ctx.close()
 }
 

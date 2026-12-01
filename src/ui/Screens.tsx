@@ -11,7 +11,7 @@ import { t, LANGS, type Lang } from '../i18n';
 import { appVersionLabel } from '../appVersion';
 import { openExternal } from './external';
 import { WellApps } from './WellApps';
-import { IS_PORTAL } from '../portal';
+import { IS_PORTAL, portalData } from '../portal';
 import { pt } from '../portal/texts';
 import { requestReward, type RewardOutcome } from '../ads/admob';
 import { rewardFailText } from './reward';
@@ -524,9 +524,19 @@ const PORTAL_VIDEO_COINS = 50;
 const PORTAL_VIDEOS_PER_DAY = 3;
 const PORTAL_VIDEO_KEY = 'portal.videoCoins';
 
+// Der Zähler liegt wie der Spielstand im Speicher des Portals (sonst lokal).
+const portalMerker = {
+  get: (k: string) => portalData()?.getItem(k) ?? localStorage.getItem(k),
+  set: (k: string, v: string) => {
+    const d = portalData();
+    if (d) d.setItem(k, v);
+    else localStorage.setItem(k, v);
+  },
+};
+
 function portalVideosToday(): number {
   try {
-    const v = JSON.parse(localStorage.getItem(PORTAL_VIDEO_KEY) || 'null');
+    const v = JSON.parse(portalMerker.get(PORTAL_VIDEO_KEY) || 'null');
     return v && v.d === todayStr() ? Number(v.n) || 0 : 0;
   } catch {
     return 0;
@@ -552,7 +562,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
     addCoins?.(PORTAL_VIDEO_COINS);
     const n = used + 1;
     try {
-      localStorage.setItem(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));
+      portalMerker.set(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));
     } catch {
       /* privater Modus – dann gilt der Zähler nur für diese Sitzung */
     }

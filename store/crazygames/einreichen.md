@@ -49,7 +49,7 @@ auf den Covern, im Ladebild und auf der Startseite der Portal-Fassung. In den St
 
 | Frage | Antwort |
 |---|---|
-| Engine / Technik | HTML5 (JavaScript, React) |
+| Game engine | HTML5 |
 | SDK eingebaut? | Ja, HTML5 SDK v3 (gameplayStart/Stop, Anzeigen nur über das SDK) |
 | Für Handys geeignet? | Ja |
 | Ausrichtung am Handy | Hochformat (portrait) |
@@ -59,7 +59,10 @@ auf den Covern, im Ladebild und auf der Startseite der Portal-Fassung. In den St
 | Eigener Login / Konto | Nein |
 | Für Kinder gemacht | Nein (für alle Altersgruppen unbedenklich, aber kein Kinderspiel) |
 | Schon woanders veröffentlicht | Ja: App Store und Google Play (dort als „Mahjong Royale") |
-| Spielstand | Wird lokal gespeichert (localStorage); kein eigener Server |
+| **Does your game save progress?** | **„Yes, using the Data Module from the CrazyGames SDK"** — genau diese Antwort. Ohne sie schaltet das Portal das Data-Modul ab (das Spiel speichert dann ersatzweise lokal, der Stand wandert aber nicht mit dem Konto mit). NICHT die vorausgewählte dritte Antwort (eigener Server) |
+| Game name (max. 35 Zeichen, muss dem Titel im Spiel entsprechen) | `Mahjong Royale: Jade Temple` (27 Zeichen) |
+| Game options | „The game supports mobile devices" ✓ · „… muting audio through SDK" ✓ |
+| Oben rechts „Basic / Full" | Basic |
 
 ## Ablauf danach
 

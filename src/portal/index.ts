@@ -91,11 +91,54 @@ function anbinden(cg: any) {
   abgleichen();
 }
 
+// --- Spielstand: Data-Modul des SDK -------------------------------------------
+// Gleiche Schnittstelle wie localStorage. Ob es benutzt wird, entscheidet sich
+// beim ERSTEN Zugriff und gilt dann für die ganze Sitzung — ein Wechsel mitten
+// im Spiel würde zwei Stände erzeugen. Die Probe schreibt und liest einen Wert:
+// Hat man im Einreich-Formular nicht „Data Module" gewählt, ist das Modul
+// abgeschaltet, und nur so fällt das auf.
+interface DataModul {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+let speicher: DataModul | null | undefined; // undefined = noch nicht entschieden
+export function portalData(): DataModul | null {
+  if (speicher !== undefined) return speicher;
+  speicher = null;
+  if (!IS_PORTAL || !sdk) return null;
+  try {
+    const d = sdk.data;
+    d.setItem('mahjong.probe', '1');
+    const ok = String(d.getItem('mahjong.probe')) === '1';
+    d.removeItem('mahjong.probe');
+    if (!ok) throw new Error('Probe nicht zurückgelesen');
+    const still = <T>(fn: () => T, sonst: T): T => {
+      try {
+        return fn();
+      } catch (e) {
+        console.warn('CrazyGames-Data-Modul:', e);
+        return sonst;
+      }
+    };
+    speicher = {
+      getItem: (k) => still(() => { const v = d.getItem(k); return v == null ? null : String(v); }, null),
+      setItem: (k, v) => still(() => d.setItem(k, v), undefined),
+      removeItem: (k) => still(() => d.removeItem(k), undefined),
+    };
+  } catch (e) {
+    console.warn('CrazyGames-Data-Modul nicht nutzbar, Spielstand bleibt lokal:', e);
+  }
+  return speicher;
+}
+
 /**
  * SDK starten. Wartet höchstens `maxMs` — hängt das Portal, läuft das Spiel
  * trotzdem los und bindet sich an, sobald das SDK doch noch antwortet.
+ * Die Frist ist großzügig: Beim Start lädt das SDK den Spielstand vor, und der
+ * erste Speicherzugriff legt fest, wo in dieser Sitzung gespeichert wird.
  */
-export async function initPortal(maxMs = 3000): Promise<void> {
+export async function initPortal(maxMs = 8000): Promise<void> {
   if (!IS_PORTAL) return;
   const cg = (window as any).CrazyGames?.SDK;
   if (!cg) return; // Skript blockiert oder offline: Spiel läuft ohne Portal-Funktionen
