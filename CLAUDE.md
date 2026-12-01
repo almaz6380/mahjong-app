@@ -498,8 +498,16 @@ Pfade im Bundle müssen relativ bleiben (`./splash.webp`), sonst 404 unter dem U
 ## CrazyGames (Portal-Fassung, seit 30.11.2026 — Branch `claude/crazygames-portal`)
 
 Zweck: Reichweite ohne eigenes Werbebudget. CrazyGames ist ein Spieleportal im Browser (nicht exklusiv,
-die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals. **Stand: gebaut und geprüft, NICHT
-eingereicht** — das Einreichen geht nur mit Josefs Konto (developer.crazygames.com).
+die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals.
+
+**Stand 01.12.2026: eingereicht, „AWAITING REVIEW".** Josef hat es selbst eingereicht (Konto `almaz6380` auf
+developer.crazygames.com → My Games), Game ID **192824**, Build `c6ae4edf-4d2a-40ca-b8a8-e07f2e2ed480`, Stufe
+„Basic". In der Vorschau des Portals lief der Build: „Gameplay Start" erkannt, 3 MB gesamt, 0,4 MB bis zum
+Spielstart, 3 s Ladezeit. Im Formular gewählt: Engine HTML5, Spielstand „Yes, using the Data Module from the
+CrazyGames SDK", Handy ja (Hochformat), kein Mehrspieler, Ton-Stummschaltung über das SDK ja; als Werkzeuge
+Claude und Gemini angegeben. Hochgeladen wird KEIN ZIP, sondern der entpackte Inhalt (index.html + assets/).
+⚠ Der Code liegt bis auf Weiteres NUR auf diesem Branch, nicht auf `main`. Ein Update für das Portal
+(„Submit new version") wird also von hier gebaut.
 
 ```
 npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (89 Prüfungen)

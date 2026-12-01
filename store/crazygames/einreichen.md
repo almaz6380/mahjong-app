@@ -1,5 +1,8 @@
 # Mahjong Royale bei CrazyGames einreichen
 
+**Eingereicht am 01.12.2026** (Game ID 192824, Status „AWAITING REVIEW"). Diese Datei bleibt als Vorlage für
+Updates („Submit new version") und für die spätere volle Freischaltung.
+
 Alles zum Kopieren. Eingereicht wird unter **https://developer.crazygames.com/games → „Submit a game"**
 (Konto dort anlegen; das geht nur von Hand). Die Feldnamen im Formular können leicht abweichen.
 
@@ -7,7 +10,7 @@ Alles zum Kopieren. Eingereicht wird unter **https://developer.crazygames.com/ga
 
 | Was | Datei |
 |---|---|
-| Spiel (ZIP, `index.html` liegt ganz oben) | `out/crazygames/mahjong-royale-crazygames.zip` |
+| Spiel — das ZIP **entpacken** und den Inhalt (`index.html`, `pwa-192.png`, `splash.webp`, Ordner `assets`) ins Upload-Feld ziehen; ein ZIP nimmt das Formular nicht | `out/crazygames/mahjong-royale-crazygames.zip` |
 | Cover quer 16:9 | `store/crazygames/cover-landscape-1920x1080.png` |
 | Cover hoch 2:3 | `store/crazygames/cover-portrait-800x1200.png` |
 | Cover quadratisch | `store/crazygames/cover-square-800x800.png` |
