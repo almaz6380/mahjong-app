@@ -29,7 +29,8 @@ function portalPlugin(): Plugin {
         .replace(/\s*<link rel="manifest"[^>]*>/, '')
         .replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '')
         .replace(/\s*<meta name="apple-mobile-web-app-[^>]*>/g, '')
-        .replace('Steinepracht im Nebel', 'Solitaire · Connect · Riichi')
+        .replace('Steinepracht im Nebel', 'Jade Temple')
+        .replace('<title>Mahjong Royale</title>', '<title>Mahjong Royale: Jade Temple</title>')
         // Das SDK MUSS von der Adresse des Portals kommen und vor dem Spiel laden.
         .replace('</title>', '</title>\n    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>')
     },

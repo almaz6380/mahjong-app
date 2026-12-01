@@ -19,9 +19,10 @@ Neu erzeugen: `npm run build:crazygames && node scripts/crazygames/media.mjs`
 
 ## Texte (Englisch ist Pflicht)
 
-**Name:** Mahjong Royale
-⚠ Auf CrazyGames gibt es bereits „Mahjong Royal" (ohne e, Entwickler inlogic.sk — am 30.11.2026 nachgesehen).
-Das Portal lehnt Namen ab, die sich leicht verwechseln lassen. Siehe CLAUDE.md, Abschnitt „CrazyGames".
+**Name:** Mahjong Royale: Jade Temple
+(Josefs Entscheidung vom 30.11.2026. Auf CrazyGames gibt es bereits „Mahjong Royal" — ohne e, Entwickler
+inlogic.sk —, und das Portal lehnt Namen ab, die sich leicht verwechseln lassen. Der Zusatz steht deshalb auch
+auf den Covern, im Ladebild und auf der Startseite der Portal-Fassung. In den Stores bleibt es „Mahjong Royale".)
 
 **Category:** Puzzle (Unterkategorie Mahjong, falls wählbar)
 
@@ -29,7 +30,7 @@ Das Portal lehnt Namen ab, die sich leicht verwechseln lassen. Siehe CLAUDE.md, 
 
 **Description:**
 
-> Mahjong Royale is a calm, carefully crafted Mahjong Solitaire with 999 levels across 20 worlds. Match pairs of free tiles to clear boards shaped like turtles, towers, dragons and butterflies — every board starts out solvable. Earn up to three stars per level, open the world chests, fill your myth album and unlock new tile designs with the coins you win.
+> Mahjong Royale: Jade Temple is a calm, carefully crafted Mahjong Solitaire with 999 levels across 20 worlds. Match pairs of free tiles to clear boards shaped like turtles, towers, dragons and butterflies — every board starts out solvable. Earn up to three stars per level, open the world chests, fill your myth album and unlock new tile designs with the coins you win.
 >
 > In the mood for something else? Try Mahjong Connect, Avalanche, the rotatable 3D tile tower, Tile Match, Time Attack, Mahjong 2048, Match-3, Pairs or Sudoku with circle tiles. Relax in Zen mode without a timer, climb the 300 floors of the Pagoda — or sit down at the table for 4-player Mahjong and Japanese Riichi against the computer.
 >
@@ -52,7 +53,7 @@ Das Portal lehnt Namen ab, die sich leicht verwechseln lassen. Siehe CLAUDE.md, 
 | Käufe im Spiel | Nein |
 | Eigener Login / Konto | Nein |
 | Für Kinder gemacht | Nein (für alle Altersgruppen unbedenklich, aber kein Kinderspiel) |
-| Schon woanders veröffentlicht | Ja: App Store und Google Play („Mahjong Royale") |
+| Schon woanders veröffentlicht | Ja: App Store und Google Play (dort als „Mahjong Royale") |
 | Spielstand | Wird lokal gespeichert (localStorage); kein eigener Server |
 
 ## Ablauf danach

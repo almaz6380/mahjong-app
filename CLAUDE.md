@@ -540,8 +540,10 @@ Neue Spieler landen direkt in Level 1 (Vorgabe „direkt ins Spiel", und das Por
   Datei mit `curl` holt und per `route.fulfill` ausliefert. Das Prüfskript nutzt eine Nachbildung
   (`scripts/crazygames-sdk-mock.js`); einmal gegen das echte SDK v3 (Modus „local") gegengeprüft.
 
-⚠ **Name:** Auf dem Portal gibt es schon „Mahjong Royal" (ohne e, inlogic.sk; am 30.11.2026 nachgesehen).
-Das Portal lehnt verwechselbare Namen ab — vor dem Einreichen entscheiden, ob ein Zusatz dazukommt.
+**Name auf dem Portal: „Mahjong Royale: Jade Temple"** (Josef, 30.11.2026). Auf CrazyGames gibt es schon
+„Mahjong Royal" (ohne e, inlogic.sk), und das Portal lehnt verwechselbare Namen ab. Der Zusatz steht auf den
+Covern, im Ladebild und auf der Startseite der Portal-Fassung (`.hb-tag`); in den Stores bleibt es
+„Mahjong Royale". „Jade Temple" ist zugleich der Name der dritten Welt im Spiel.
 
 **Nicht geprüft:** das Verhalten im echten Portal-Rahmen (Vorschau im Entwickler-Bereich) und Safari.
 

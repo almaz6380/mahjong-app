@@ -75,6 +75,20 @@ function Titel({ gross }: { gross: number }) {
       >
         ROYALE
       </div>
+      {/* Zusatz des Portal-Namens „Mahjong Royale: Jade Temple" — auf CrazyGames gibt es
+          schon ein „Mahjong Royal"; der Zusatz gehört dort zum Titel und damit aufs Cover. */}
+      <div
+        style={{
+          display: 'flex', alignItems: 'center', gap: gross * 0.12, marginTop: gross * 0.17,
+          justifyContent: form === 'quer' ? 'flex-start' : 'center',
+          fontSize: gross * 0.27, fontWeight: 700, letterSpacing: '0.3em', color: '#f4ecd8',
+          textShadow: '0 3px 12px rgba(0,0,0,.7)',
+        }}
+      >
+        <span style={{ width: gross * 0.3, height: Math.max(2, gross * 0.016), background: '#c9962a', borderRadius: 2 }} />
+        <span style={{ marginRight: '-0.3em' }}>JADE TEMPLE</span>
+        <span style={{ width: gross * 0.3, height: Math.max(2, gross * 0.016), background: '#c9962a', borderRadius: 2, marginLeft: '0.3em' }} />
+      </div>
     </div>
   );
 }
@@ -108,8 +122,8 @@ function Cover() {
       )}
       {form === 'hoch' && (
         <>
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 96, display: 'flex', justifyContent: 'center' }}>
-            <Titel gross={168} />
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center' }}>
+            <Titel gross={160} />
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 452, display: 'flex', justifyContent: 'center', filter: 'drop-shadow(0 34px 44px rgba(0,0,0,.6))' }}>
             <div style={{ transform: 'rotate(-4deg)' }}><Haufen tw={158} /></div>
@@ -118,11 +132,11 @@ function Cover() {
       )}
       {form === 'quadrat' && (
         <>
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 52, display: 'flex', justifyContent: 'center' }}>
-            <Titel gross={128} />
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', justifyContent: 'center' }}>
+            <Titel gross={116} />
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, top: 296, display: 'flex', justifyContent: 'center', filter: 'drop-shadow(0 28px 38px rgba(0,0,0,.6))' }}>
-            <div style={{ transform: 'rotate(-4deg)' }}><Haufen tw={112} /></div>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 318, display: 'flex', justifyContent: 'center', filter: 'drop-shadow(0 28px 38px rgba(0,0,0,.6))' }}>
+            <div style={{ transform: 'rotate(-4deg)' }}><Haufen tw={106} /></div>
           </div>
         </>
       )}

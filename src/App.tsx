@@ -443,6 +443,8 @@ export default function App() {
         <div className="home-brand">
           <div className="hb-sub">Mahjong</div>
           <div className="hb-main">Royale</div>
+          {/* Auf CrazyGames heißt das Spiel „Mahjong Royale: Jade Temple" (dort gibt es schon ein „Mahjong Royal"). */}
+          {IS_PORTAL && <div className="hb-tag">Jade Temple</div>}
         </div>
         <div className="home-tile"><HeroTile3D /></div>
 

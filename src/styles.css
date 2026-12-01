@@ -2541,6 +2541,7 @@ html.portal .sheet-overlay { background: rgba(14, 10, 4, 0.7); }
 html.portal button:not(:disabled) { cursor: pointer; }
 /* Flacher Rahmen: Der große Stein der Startseite überdeckte sonst die Truhe in
    der Mitte und das Fest-Banner. */
+html.portal .hb-tag { margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #e8dcbf; opacity: 0.9; }
 html.portal-flach .home-brand { margin-top: 0; }
 html.portal-flach .hero3d-scene { transform: scale(0.7); transform-origin: center 30%; margin: -22px 0 -38px; }
 html.portal-flach .home-bottom { gap: 8px; }
