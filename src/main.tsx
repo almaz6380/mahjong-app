@@ -14,7 +14,13 @@ import emblemShield from './assets/emblem-shield.webp'
 import symbolZhong from './assets/symbol-zhong.webp'
 import { nextFact } from './game/facts'
 import { detectLang, setLanguage, factText } from './i18n'
+import { IS_PORTAL, initPortal, installPortalGuards, onPortalMute, portalLoadingStart, portalLoadingStop } from './portal'
+import { setForcedMute } from './audio/sound'
 
+// Start in eine Funktion gefasst: Die Portal-Fassung wartet vorher kurz auf das
+// SDK des Portals (Sprache und Ton-Einstellung kommen von dort). Alle anderen
+// Fassungen rufen sie sofort auf — für sie ändert sich nichts.
+function boot() {
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <TileDefs />
@@ -29,7 +35,7 @@ createRoot(document.getElementById('root')!).render(
 // ---- Ladebildschirm: kritische Bilder vorladen, Balken füllen, dann ausblenden ----
 ;(() => {
   const splash = document.getElementById('splash')
-  if (!splash) return
+  if (!splash) return portalLoadingStop()
   const fill = document.getElementById('splash-bar-fill')
   const tipEl = document.getElementById('splash-tip')
   // Vorläufig die Systemsprache aktivieren; App.tsx überstimmt später mit
@@ -67,10 +73,13 @@ createRoot(document.getElementById('root')!).render(
     ),
   )
 
-  const MIN_MS = 2400
+  // Im Portal zählt jede Sekunde bis zum Spiel (dort wird gemessen, wie viele
+  // Besucher überhaupt anfangen) — keine Mindestdauer fürs Lesen der Tipps.
+  const MIN_MS = IS_PORTAL ? 400 : 2400
   const started = performance.now()
   const finish = () => {
     window.clearInterval(tipTimer)
+    portalLoadingStop()
     splash.classList.add('hide')
     setTimeout(() => splash.remove(), 500)
   }
@@ -80,18 +89,32 @@ createRoot(document.getElementById('root')!).render(
     setTimeout(finish, wait)
   })
 })()
+}
+
+if (IS_PORTAL) {
+  installPortalGuards()
+  onPortalMute(setForcedMute)
+  portalLoadingStart()
+  initPortal().finally(boot)
+} else {
+  boot()
+}
 
 // Ads & Käufe nur auf nativen Plattformen; im Browser passiert hier nichts.
-initAds().catch((e) => console.warn('AdMob init übersprungen:', e))
-initIAP().catch((e) => console.warn('IAP init übersprungen:', e))
+// Die Portal-Fassung kennt beides nicht (Anzeigen kommen dort vom Portal) —
+// so fallen AdMob und der Kauf-Code dort ganz aus dem Paket.
+if (!IS_PORTAL) {
+  initAds().catch((e) => console.warn('AdMob init übersprungen:', e))
+  initIAP().catch((e) => console.warn('IAP init übersprungen:', e))
+}
 
 // Besucherzählung nur im Web (Cloudflare), nie in der nativen App — siehe analytics.ts.
 import { initAnalytics } from './analytics'
-initAnalytics()
+if (!IS_PORTAL) initAnalytics() // im Portal zählt das Portal; eigene Zählung wäre dort eine neue Datenweitergabe
 
 // PWA-Service-Worker nur im (sicheren) Web-Kontext, nicht in der nativen App.
 import { Capacitor } from '@capacitor/core'
-if (!Capacitor.isNativePlatform() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!IS_PORTAL && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {})
   })

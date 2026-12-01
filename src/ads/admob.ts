@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
+import { IS_PORTAL, portalMidgame, portalRewarded } from '../portal';
 
 // ===========================================================================
 //  AdMob-Anbindung (Interstitial + Rewarded)
@@ -186,6 +187,9 @@ export function shouldShowInterstitial(level: number, totalWins: number): boolea
 // Liefert true, wenn eine Anzeige versucht wurde — die Bewertungsanfrage
 // (src/review.ts) darf dann im selben Ablauf nicht auch noch kommen.
 export async function maybeShowInterstitial(level: number, totalWins: number): Promise<boolean> {
+  // Portal-Fassung: Anzeigen kommen vom Portal. Wie oft, regelt es selbst
+  // (höchstens alle 3 Minuten) — hier nur: nie direkt nach dem ersten Level.
+  if (IS_PORTAL) return level >= 2 ? portalMidgame() : false;
   if (!ready || adsRemoved) return false;
   if (!shouldShowInterstitial(level, totalWins)) return false;
   lastInterstitial = Date.now();
@@ -206,6 +210,10 @@ export function msSinceLastInterstitial(): number {
 
 // Für die Spezialmodi: Interstitial zwischen Runden, nur Zeit-gedrosselt.
 export async function maybeShowInterstitialModes(): Promise<void> {
+  if (IS_PORTAL) {
+    await portalMidgame();
+    return;
+  }
   if (!ready || adsRemoved) return;
   if (Date.now() - lastInterstitial < INTERSTITIAL_MIN_GAP_MS) return;
   lastInterstitial = Date.now();
@@ -248,6 +256,7 @@ const REWARD_AFTER_DISMISS_MS = 400; // kurze Nachfrist für ein spätes Ereigni
 let rewardInFlight = false;
 
 export async function requestReward(): Promise<RewardOutcome> {
+  if (IS_PORTAL) return portalRewarded();
   if (!ready) return 'earned'; // Web/Dev-Fallback: Belohnung simulieren.
   if (rewardInFlight) {
     console.warn('Rewarded-Ad läuft bereits – zweite Anfrage verworfen.');

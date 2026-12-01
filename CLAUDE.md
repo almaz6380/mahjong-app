@@ -495,6 +495,72 @@ Deshalb liegt das Web-Bundle **zusätzlich** im Repo `almaz6380.github.io` unter
 `src/duel/net.ts` nimmt auf `*.github.io` fest `DUEL_HOST` (CORS am Worker steht auf `*`).
 Pfade im Bundle müssen relativ bleiben (`./splash.webp`), sonst 404 unter dem Unterordner.
 
+## CrazyGames (Portal-Fassung, seit 30.11.2026)
+
+Zweck: Reichweite ohne eigenes Werbebudget. CrazyGames ist ein Spieleportal im Browser (nicht exklusiv,
+die Store-Apps bleiben); bezahlt wird über Anzeigen des Portals.
+
+**Stand 01.12.2026: eingereicht, „AWAITING REVIEW".** Josef hat es selbst eingereicht (Konto `almaz6380` auf
+developer.crazygames.com → My Games), Game ID **192824**, Build `c6ae4edf-4d2a-40ca-b8a8-e07f2e2ed480`, Stufe
+„Basic". In der Vorschau des Portals lief der Build: „Gameplay Start" erkannt, 3 MB gesamt, 0,4 MB bis zum
+Spielstart, 3 s Ladezeit. Im Formular gewählt: Engine HTML5, Spielstand „Yes, using the Data Module from the
+CrazyGames SDK", Handy ja (Hochformat), kein Mehrspieler, Ton-Stummschaltung über das SDK ja; als Werkzeuge
+Claude und Gemini angegeben. Hochgeladen wird KEIN ZIP, sondern der entpackte Inhalt (index.html + assets/).
+Der Code liegt seit 01.12.2026 auf `main` (Josefs Ja). Der Branch `claude/crazygames-portal` bleibt stehen:
+Die Download-Links, die Josef für ZIP, Cover und Videos bekommen hat, zeigen auf ihn.
+
+```
+npm run build:crazygames              # vite --mode crazygames → dist-crazygames/ + Prüfskript (89 Prüfungen)
+node scripts/crazygames/media.mjs     # 3 Cover (store/crazygames/), 2 Vorschauvideos + ZIP (out/crazygames/)
+npm run dev:crazygames                # Portal-Fassung im Dev-Server (SDK läuft auf localhost im Modus „local")
+```
+Texte und Antworten fürs Formular: `store/crazygames/einreichen.md`.
+
+**Der Schalter:** `IS_PORTAL` in `src/portal/index.ts` (aus `import.meta.env.VITE_PORTAL`, gesetzt in
+`vite.config.ts`). Im normalen Build und in den Store-Apps ist er zur Bauzeit `false`, der Portal-Code
+fällt beim Bündeln heraus — `check-crazygames.mjs` misst das an `dist/`. Portal-Texte stehen deshalb in
+`src/portal/texts.ts` und NICHT in `i18n.ts`/`locales/*`.
+
+**Zwei Stufen beim Portal — daran hängt das Verhalten der Belohnungen:**
+1. *Basic Launch* (7–21 Tage, kleines Publikum): Anzeigen sind abgeschaltet, jede Anfrage endet mit
+   `adsDisabled`, keine Einnahmen. Gemessen werden Spielzeit, Rückkehr am Folgetag, Anteil der Besucher mit
+   ≥1 Minute Spiel und die Klickrate aufs Cover. Ein „Video ansehen"-Knopf ohne Wirkung ist Ablehnungsgrund.
+   → Sind Anzeigen aus, gibt es die Belohnung **ohne Video** und der Knopf heißt „Gratis" (`rewardIsFree`,
+   `VideoIcon`). Zwischenanzeigen werden dann gar nicht erst angefragt.
+2. *Full Launch* (nur auf Einladung nach guten Zahlen): Anzeigen an, Auszahlung ab 100 €. **Derselbe Build
+   reicht** — er erkennt die Stufe am SDK (`initInfo.launchFlow`, sonst an der ersten Antwort).
+
+**Was die Portal-Fassung weglässt bzw. ändert** (jeweils eine Vorgabe von docs.crazygames.com):
+AdMob, Käufe (Shop zeigt stattdessen „Gratis-Münzen per Video", höchstens 3 am Tag), Cloudflare-Zähler,
+Service Worker/PWA, AdSense-Meta, „Mehr von WellApps", Store- und Rechtslinks (stattdessen ein Satz zum
+Datenschutz), Mitteilungs-Schalter, **Duell** (eigener Server + Einladungslinks auf die eigene Seite).
+Neue Spieler landen direkt in Level 1 (Vorgabe „direkt ins Spiel", und das Portal misst den Einstieg).
+
+**Spielstand:** In der Portal-Fassung liegt er im **Data-Modul des SDK** (`src/game/storage.ts` →
+`portalData()`), nicht im localStorage — so wandert er mit dem CrazyGames-Konto mit. Im Einreich-Formular muss
+dazu **„Yes, using the Data Module from the CrazyGames SDK"** gewählt sein, sonst schaltet das Portal das Modul
+ab. Für den Fall prüft `portalData()` beim ersten Zugriff mit einer Schreib-Lese-Probe und bleibt sonst lokal;
+ein lokaler Stand wird einmal ins Data-Modul übertragen, wenn dort nichts liegt.
+
+**Drei Dinge, die Zeit kosten würden:**
+- **Bühne (`buehneEinpassen`):** Das Spiel ist für Hochkant gebaut; im flachen 16:9-Rahmen (ab 821×462)
+  passten Startseite, Connect, 2048, Match-3 und Sudoku nicht. Statt 25 Ansichten umzubauen, wird `#root`
+  als Ganzes eingepasst (unter 640 px Höhe verkleinert, über 800 px vergrößert). Folge:
+  `getBoundingClientRect()` liefert skalierte Maße — `Board.tsx` teilt durch `stageScale()`. Wer neu so
+  misst, muss dasselbe tun. `backdrop-filter` ist im Portal aus (spiegelt unter der Bühne den Hintergrund).
+- **Das SDK drosselt sich selbst** (gameplayStart/Stop: 1 Aufruf je Sekunde, zu frühe werden verworfen).
+  Deshalb geht der Spielzustand nie direkt hinaus, sondern über `setGameplay()` → `abgleichen()`.
+- **Chromium kommt in der Cloud nicht ins Netz** — das echte SDK lässt sich dort nur testen, indem man die
+  Datei mit `curl` holt und per `route.fulfill` ausliefert. Das Prüfskript nutzt eine Nachbildung
+  (`scripts/crazygames-sdk-mock.js`); einmal gegen das echte SDK v3 (Modus „local") gegengeprüft.
+
+**Name auf dem Portal: „Mahjong Royale: Jade Temple"** (Josef, 30.11.2026). Auf CrazyGames gibt es schon
+„Mahjong Royal" (ohne e, inlogic.sk), und das Portal lehnt verwechselbare Namen ab. Der Zusatz steht auf den
+Covern, im Ladebild und auf der Startseite der Portal-Fassung (`.hb-tag`); in den Stores bleibt es
+„Mahjong Royale". „Jade Temple" ist zugleich der Name der dritten Welt im Spiel.
+
+**Nicht geprüft:** das Verhalten im echten Portal-Rahmen (Vorschau im Entwickler-Bereich) und Safari.
+
 ## WICHTIG: patch-package
 
 `patches/@capacitor-community+admob+6.2.0.patch` ist eine echte UMP-3.x-Portierung (GDPR-Consent).

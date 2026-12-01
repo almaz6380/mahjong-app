@@ -11,6 +11,13 @@ import { t, LANGS, type Lang } from '../i18n';
 import { appVersionLabel } from '../appVersion';
 import { openExternal } from './external';
 import { WellApps } from './WellApps';
+import { IS_PORTAL, portalData } from '../portal';
+import { pt } from '../portal/texts';
+import { requestReward, type RewardOutcome } from '../ads/admob';
+import { rewardFailText } from './reward';
+import { VideoIcon, useRewardFree } from './VideoIcon';
+import { showToast } from './ToastHost';
+import { todayStr } from '../game/progress';
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -107,6 +114,8 @@ export function SettingsScreen({
             <span className="knob" />
           </button>
         </div>
+        {/* Mitteilungen gibt es nur in der installierten App — im Portal wäre der Schalter wirkungslos. */}
+        {!IS_PORTAL && (
         <div className="row">
           <span>{t('set.notify')}</span>
           <button
@@ -117,6 +126,7 @@ export function SettingsScreen({
             <span className="knob" />
           </button>
         </div>
+        )}
         <div className="row">
           <span>{t('set.facts')}</span>
           <button
@@ -161,6 +171,13 @@ export function SettingsScreen({
             {t('set.resetBtn')}
           </button>
         </div>
+        {/* Portal-Fassung: keine Querverweise auf andere Apps und keine Links nach
+            draußen (beides dort untersagt). Die verlinkten Rechtstexte beschreiben
+            außerdem die Store-Apps (AdMob, Käufe) — hier gilt nur der kurze Hinweis. */}
+        {IS_PORTAL ? (
+          <p className="credit">{pt('privacy')}</p>
+        ) : (
+          <>
         <WellApps />
         <div className="stats-section">{t('set.legal')}</div>
         <div className="set-nav">
@@ -170,6 +187,8 @@ export function SettingsScreen({
             </button>
           ))}
         </div>
+          </>
+        )}
         <div className="credit">{version ? `${version} · ` : ''}Mahjong Royale</div>
       </div>
 
@@ -494,8 +513,98 @@ export function StatsScreen({ progress, onBack }: { progress: Progress; onBack: 
   );
 }
 
+// --- Shop der Portal-Fassung -------------------------------------------------
+// Im Portal gibt es keine Käufe (nur auf Einladung und über den Bezahldienst des
+// Portals). Statt Preisen steht hier das, was das Portal ausdrücklich empfiehlt:
+// Münzen gegen ein freiwilliges Video — höchstens PORTAL_VIDEOS_PER_DAY am Tag,
+// danach sagt die Zeile „Morgen wieder" (Vorgabe: nicht zu oft anbieten und das
+// dem Spieler zeigen). Der Zähler liegt bewusst nicht im Fortschritt, damit das
+// Speicherformat der Store-Apps unberührt bleibt.
+const PORTAL_VIDEO_COINS = 50;
+const PORTAL_VIDEOS_PER_DAY = 3;
+const PORTAL_VIDEO_KEY = 'portal.videoCoins';
+
+// Der Zähler liegt wie der Spielstand im Speicher des Portals (sonst lokal).
+const portalMerker = {
+  get: (k: string) => portalData()?.getItem(k) ?? localStorage.getItem(k),
+  set: (k: string, v: string) => {
+    const d = portalData();
+    if (d) d.setItem(k, v);
+    else localStorage.setItem(k, v);
+  },
+};
+
+function portalVideosToday(): number {
+  try {
+    const v = JSON.parse(portalMerker.get(PORTAL_VIDEO_KEY) || 'null');
+    return v && v.d === todayStr() ? Number(v.n) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoins?: (n: number) => void; onBack: () => void }) {
+  const [used, setUsed] = useState(portalVideosToday);
+  const [busy, setBusy] = useState(false);
+  const free = useRewardFree();
+  const left = PORTAL_VIDEOS_PER_DAY - used;
+
+  const claim = async () => {
+    if (busy || left <= 0) return;
+    setBusy(true);
+    let outcome: RewardOutcome;
+    try {
+      outcome = await requestReward();
+    } finally {
+      setBusy(false);
+    }
+    if (outcome !== 'earned') return showToast(rewardFailText(outcome));
+    addCoins?.(PORTAL_VIDEO_COINS);
+    const n = used + 1;
+    try {
+      portalMerker.set(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));
+    } catch {
+      /* privater Modus – dann gilt der Zähler nur für diese Sitzung */
+    }
+    setUsed(n);
+    showToast(`+${PORTAL_VIDEO_COINS}`);
+  };
+
+  return (
+    <div className="app screen">
+      <ScreenHeader title={t('shop.title')} onBack={onBack} />
+      <div className="screen-body">
+        <div className="menu-stats" style={{ justifyContent: 'center' }}>
+          <span><Icon name="coin" /> {progress.coins}</span>
+        </div>
+        <div className="row">
+          <span>🪙 {pt('shopCoins')} · +{PORTAL_VIDEO_COINS}</span>
+          {left > 0 ? (
+            <button className="small-btn gold" onClick={claim} disabled={busy}>
+              <span className="btn-ico"><VideoIcon size={16} /> {free ? pt('shopClaim') : pt('shopVideo')} ({left})</span>
+            </button>
+          ) : (
+            <span className="tag">{pt('shopTomorrow')}</span>
+          )}
+        </div>
+        <p className="credit">{pt('shopInfo')}</p>
+      </div>
+    </div>
+  );
+}
+
 // --- Shop (IAP) ------------------------------------------------------------
-export function ShopScreen({
+export function ShopScreen(props: {
+  progress: Progress;
+  setRemoveAds: () => void;
+  addCoins?: (n: number) => void;
+  onBack: () => void;
+}) {
+  // IS_PORTAL steht zur Bauzeit fest — die Verzweigung ist kein Hook-Verstoß.
+  return IS_PORTAL ? <PortalShop {...props} /> : <StoreShop {...props} />;
+}
+
+function StoreShop({
   progress,
   setRemoveAds,
   onBack,

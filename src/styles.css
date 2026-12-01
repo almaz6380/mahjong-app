@@ -2520,3 +2520,28 @@ body {
 .wellapps .wa-text b { font-size: 15px; font-weight: 700; }
 .wellapps .wa-text small { font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.3; }
 .wellapps button .chev { margin-inline-start: 8px; }
+
+/* ===========================================================================
+   Portal-Fassung (CrazyGames) — greift NUR, wenn <html class="portal"> gesetzt
+   ist (src/portal/index.ts). In der normalen Web-Fassung und den Store-Apps
+   ist dieser Block wirkungslos.
+   Das Portal zeigt das Spiel in breiten 16:9-Rahmen am Rechner.
+   =========================================================================== */
+/* Listen und Einstellungen nicht über die ganze Rahmenbreite ziehen. */
+html.portal .screen-body { width: 100%; max-width: 760px; margin-inline: auto; }
+html.portal .games-sheet { width: 100%; max-width: 760px; margin-inline: auto; }
+/* Kein Weichzeichner hinter Dialogen: Unter der verkleinerten Bühne spiegelt
+   Chrome dabei den Hintergrund an den Rändern (sichtbar als zweite, gespiegelte
+   Startseite), und auf schwachen Chromebooks kostet er spürbar Leistung. Dafür
+   dunkeln die Dialoge etwas stärker ab. */
+html.portal * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.portal .overlay { background: rgba(6, 8, 12, 0.8); }
+html.portal .sheet-overlay { background: rgba(14, 10, 4, 0.7); }
+/* Am Rechner wird mit der Maus gespielt: Knöpfe zeigen die Hand. */
+html.portal button:not(:disabled) { cursor: pointer; }
+/* Flacher Rahmen: Der große Stein der Startseite überdeckte sonst die Truhe in
+   der Mitte und das Fest-Banner. */
+html.portal .hb-tag { margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #e8dcbf; opacity: 0.9; }
+html.portal-flach .home-brand { margin-top: 0; }
+html.portal-flach .hero3d-scene { transform: scale(0.7); transform-origin: center 30%; margin: -22px 0 -38px; }
+html.portal-flach .home-bottom { gap: 8px; }

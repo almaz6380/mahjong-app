@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { FadeTile, PlacedTile } from '../game/engine';
 import { Tile, TileBackSolid } from './Tile';
 import { t as tr } from '../i18n';
+import { IS_PORTAL, stageScale } from '../portal';
 
 interface Props {
   tiles: PlacedTile[];
@@ -54,7 +55,12 @@ export function Board({ tiles, fading, freeSet, revealed, selected, hintPair, on
     if (!el) return;
     const PAD = 12;
     const resize = () => {
-      const r = el.getBoundingClientRect();
+      // Portal-Fassung: Steht das ganze Spiel verkleinert im Rahmen (stageScale,
+      // siehe src/portal/index.ts), liefert getBoundingClientRect die sichtbaren,
+      // also verkleinerten Maße — hier zählen die Maße VOR der Verkleinerung.
+      const k = IS_PORTAL ? stageScale() : 1;
+      const r0 = el.getBoundingClientRect();
+      const r = { width: r0.width / k, height: r0.height / k };
       if (r.width === 0 || r.height === 0) return;
       // Breite: Platz für die überstehende Seitenkante mitreservieren, sonst
       // schneidet .board-wrap (overflow:hidden) sie am linken Rand ab.

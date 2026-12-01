@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
+import { VideoIcon } from '../../ui/VideoIcon';
 import { t } from '../../i18n';
 import { playTap, playMatch, playWin, playInvalid } from '../../audio/sound';
 import { maybeShowInterstitialModes } from '../../ads/admob';
@@ -151,7 +152,7 @@ export function TileMatchScreen({ api, onExit }: ModeProps) {
             <h2>{t('tm.full')}</h2>
             <p>{t('tm.fullText')}</p>
             <button className="big-btn ghost solid" onClick={doRemoveThree}>
-              <span className="btn-ico"><Icon name="video" size={16} /> {t('tm.free3')}</span>
+              <span className="btn-ico"><VideoIcon size={16} /> {t('tm.free3')}</span>
             </button>
             <button className="big-btn" onClick={() => presentFact().then(() => restart(level))}>{t('mode.again')}</button>
             <button className="text-btn" onClick={onExit}>{t('common.toMenu')}</button>

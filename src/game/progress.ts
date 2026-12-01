@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Preferences } from '@capacitor/preferences';
+import { Preferences } from './storage';
 import { subscribeCoinCredits } from '../store/iap';
 import { chestReached } from './worlds';
 
 // ===========================================================================
 //  Persistenter Spielerfortschritt (übersteht App-Neustart)
 //  Speicherung via @capacitor/preferences – funktioniert nativ UND im Web
-//  (dort automatisch über localStorage).
+//  (dort automatisch über localStorage). Die Portal-Fassung nimmt stattdessen
+//  den Speicher des Portals, siehe ./storage.ts.
 // ===========================================================================
 
 export type BoosterType = 'hint' | 'shuffle' | 'undo';

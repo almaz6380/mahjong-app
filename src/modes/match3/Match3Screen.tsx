@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
+import { VideoIcon } from '../../ui/VideoIcon';
 import { t } from '../../i18n';
 import { playTap, playMatch, playInvalid, playWin } from '../../audio/sound';
 import { maybeShowInterstitialModes } from '../../ads/admob';
@@ -97,7 +98,7 @@ export function Match3Screen({ api, onExit }: ModeProps) {
             <p className="coins-won">{score}</p>
             {newBest && <p style={{ color: 'var(--accent)', marginTop: -8 }}>{t('mode.newBest')}</p>}
             <button className="big-btn ghost solid" onClick={extraMoves}>
-              <span className="btn-ico"><Icon name="video" size={16} /> +5 {t('mode.moves')}</span>
+              <span className="btn-ico"><VideoIcon size={16} /> +5 {t('mode.moves')}</span>
             </button>
             <button className="big-btn" onClick={() => presentFact().then(() => restart())}>{t('mode.again')}</button>
           </div>

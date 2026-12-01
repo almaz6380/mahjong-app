@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from './ui/GameScreen';
 import { Icon } from './ui/Icon';
 import { Table4 } from './mahjong4/ui/Table4';
@@ -57,8 +57,13 @@ import gameMore from './assets/game-more.webp';
 import { Sakura } from './ui/Sakura';
 import { setAmbientLevel } from './ui/SumiE';
 import type { PlacedTile } from './game/engine';
+import { IS_PORTAL, setGameplay } from './portal';
 
 type Screen = 'menu' | 'play' | 'daily' | 'mahjong4' | 'settings' | 'howto' | 'themes' | 'achievements' | 'stats' | 'shop' | 'modes' | 'memory' | 'merge' | 'sudoku' | 'match3' | 'tilematch' | 'blitz' | 'dimensions' | 'connect' | 'lawine' | 'riichi' | 'zen' | 'pagoda' | 'album' | 'festival' | 'duel' | 'worlds';
+
+// Portal-Fassung: Bildschirme, auf denen gespielt wird (gameplayStart). Alles
+// andere — Menü, Einstellungen, Shop, Auswahl-Listen — gilt als Pause.
+const MENU_SCREENS: ReadonlySet<Screen> = new Set<Screen>(['menu', 'settings', 'howto', 'themes', 'achievements', 'stats', 'shop', 'modes', 'album', 'worlds']);
 
 export default function App() {
   const p = useProgress();
@@ -91,6 +96,27 @@ export default function App() {
   useEffect(() => {
     loadSession().then(setResume);
   }, []);
+
+  // Portal-Fassung: dem Portal melden, ob gerade gespielt wird. GameScreen
+  // verfeinert das (Sieg-Karte = Pause); hier steht die grobe Linie je Bildschirm.
+  useEffect(() => {
+    setGameplay(!MENU_SCREENS.has(screen));
+  }, [screen]);
+
+  // Portal-Fassung: Wer zum ersten Mal kommt, landet direkt in Level 1 statt
+  // auf der Startseite. Das Portal misst, wie viele Besucher wirklich anfangen
+  // zu spielen, und verlangt für die volle Freischaltung „direkt ins Spiel".
+  // Wer schon ein Level gewonnen hat, sieht wie gewohnt die Startseite.
+  const autoStart = useRef(false);
+  useEffect(() => {
+    if (!IS_PORTAL || autoStart.current || !progress) return;
+    autoStart.current = true;
+    if (progress.level !== 1 || progress.totalWins > 0) return;
+    loadSession().then((s) => {
+      setPlayInitial(s && s.level === 1 ? s : undefined);
+      setScreen((cur) => (cur === 'menu' ? 'play' : cur));
+    });
+  }, [progress]);
 
   // Theme / Sound / Ads anwenden, wenn sich der Fortschritt ändert.
   useEffect(() => {
@@ -350,7 +376,7 @@ export default function App() {
       <FestivalScreen fest={fest} claimFestival={p.claimFestival} spendCoins={p.spendCoins} onExit={() => setScreen('menu')} />
     );
   }
-  if (screen === 'duel')
+  if (!IS_PORTAL && screen === 'duel')
     return (
       <DuelScreen
         key={duelCode ?? 'duel'}
@@ -372,7 +398,7 @@ export default function App() {
     return <ThemesScreen progress={progress} purchaseTheme={p.purchaseTheme} selectTheme={p.selectTheme} purchaseSkin={p.purchaseSkin} selectSkin={p.selectSkin} onBack={() => setScreen('menu')} />;
   if (screen === 'achievements') return <AchievementsScreen progress={progress} onBack={() => setScreen('menu')} />;
   if (screen === 'shop')
-    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} onBack={() => setScreen('menu')} />;
+    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} addCoins={p.addCoins} onBack={() => setScreen('menu')} />;
 
   // --- Menü (Spiele-Hub) ---
   const canResume = !!resume && resume.level === progress.level;
@@ -396,7 +422,9 @@ export default function App() {
     { id: 'pagoda', icon: <img className="game-img" src={gamePagoda} alt="" />, name: t('menu.pagoda'), sub: t('hub.pagoda.sub'), badge: progress.pagodaFloor > 1 ? `${Math.min(progress.pagodaFloor, PAGODA_FLOORS)}/${PAGODA_FLOORS}` : undefined, onClick: () => setScreen('pagoda') },
     { id: 'album', icon: <img className="game-img" src={gameAlbum} alt="" />, name: t('menu.album'), sub: t('hub.album.sub'), onClick: () => setScreen('album') },
     { id: 'more', icon: <img className="game-img" src={gameMore} alt="" />, name: t('hub.more'), sub: t('hub.more.sub'), onClick: () => setScreen('modes') },
-  ];
+    // Portal-Fassung ohne Duell: Es braucht den eigenen Server und Einladungslinks
+    // auf die eigene Seite — im Portal ist beides nicht erlaubt.
+  ].filter((g) => !IS_PORTAL || g.id !== 'duel');
 
   return (
     <div className="home">
@@ -415,6 +443,8 @@ export default function App() {
         <div className="home-brand">
           <div className="hb-sub">Mahjong</div>
           <div className="hb-main">Royale</div>
+          {/* Auf CrazyGames heißt das Spiel „Mahjong Royale: Jade Temple" (dort gibt es schon ein „Mahjong Royal"). */}
+          {IS_PORTAL && <div className="hb-tag">Jade Temple</div>}
         </div>
         <div className="home-tile"><HeroTile3D /></div>
 
