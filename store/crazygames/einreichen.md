@@ -17,6 +17,11 @@ Alles zum Kopieren. Eingereicht wird unter **https://developer.crazygames.com/ga
 Neu erzeugen: `npm run build:crazygames && node scripts/crazygames/media.mjs`
 (`out/` liegt nicht im Repo — Videos und ZIP entstehen bei jedem Lauf neu).
 
+**Zum Herunterladen liegt je eine Kopie von ZIP und Videos in diesem Ordner** (`store/crazygames/`,
+Stand 30.11.2026) — Josef lädt sie von dort am Rechner herunter und bei CrazyGames hoch.
+⚠ Die Kopien aktualisieren sich NICHT von selbst: Nach jeder Änderung an der Portal-Fassung
+`out/crazygames/*` erneut hierher kopieren, sonst lädt er einen alten Stand hoch.
+
 ## Texte (Englisch ist Pflicht)
 
 **Name:** Mahjong Royale: Jade Temple
