@@ -1356,7 +1356,13 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
-  Versionshinweise `store/whatsnew-1.9.0.json`, Screenshots unverändert. Inhalt:
+  Versionshinweise `store/whatsnew-1.9.0.json`, Screenshots unverändert. **Android vc34 in Produktion an
+  alle** (`android-release` 46939716516, Edit `14723851037042843960`), **iOS Build 40 hochgeladen**
+  (`ios-release` 46939722998), Web + github.io auf `index-Cz2UrFxT.js`. Stand 02.12. abends: 1.8.0
+  `WAITING_FOR_REVIEW` (Status-Lauf 46941170130) → 1.9.0 noch NICHT eingereicht; Check-in per send_later.
+  Danach: `asc-submit` version 1.9.0, build 40, notes_file `store/whatsnew-1.9.0.json`, submit true.
+  Nebenbefund: `nur_status` listet zwei alte, leere Einreichungs-Entwürfe (`31c219e0-…`, `f1a82b57-…`,
+  READY_FOR_REVIEW, nie abgeschickt) — haben 1.8 nicht gestört, ohne Grund nicht anfassen. Inhalt:
   - **Level wiederholen:** Welten-Übersicht → „Level ›" klappt die 50 Level einer Welt auf (höchstens eine
     Welt offen). Gelöste Level (`n < progress.level`) sind antippbar → Screen `replay` (App.tsx, eigener
     Bildschirm, damit Kampagne und gespeicherter Spielstand unberührt bleiben) → `GameScreen mode="replay"`.
