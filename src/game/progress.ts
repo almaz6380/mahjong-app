@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Preferences } from './storage';
 import { subscribeCoinCredits } from '../store/iap';
 import { chestReached } from './worlds';
+import { EMPTY_QUESTS, QUEST_BONUS, QUEST_COINS, bumpQuest, questDone, questKindsFor, questsFor, type QuestKind, type QuestState } from './quests';
 
 // ===========================================================================
 //  Persistenter Spielerfortschritt (übersteht App-Neustart)
@@ -60,6 +61,8 @@ export interface Progress {
   // v1.7 Welten + Feste
   worldChests: string[]; // geöffnete Sterne-Truhen ('w<n>.<tier>', siehe worlds.ts)
   festivalsSeen: string[]; // Feste, deren Bonus mindestens einmal geholt wurde (für Erfolge)
+  // v1.9 Tagesaufgaben (siehe quests.ts)
+  quests: QuestState;
   stats: {
     bestTimeMs: number; // schnellstes Solitaire-Level (0 = noch keins)
     dailies: number; // erledigte Tages-Challenges
@@ -72,6 +75,7 @@ export interface Progress {
     duelWins: number;
     riichiHands: number; // Riichi zählte bis 1.5 in m4Hands mit
     riichiWins: number;
+    questDays: number; // seit 1.9: Tage, an denen alle drei Tagesaufgaben abgeholt wurden
   };
 }
 
@@ -123,7 +127,8 @@ const DEFAULT: Progress = {
   bonusCoinsToday: 0,
   worldChests: [],
   festivalsSeen: [],
-  stats: { bestTimeMs: 0, dailies: 0, m4Hands: 0, m4Wins: 0, m4BestFaan: 0, modeBest: {}, duelGames: 0, duelWins: 0, riichiHands: 0, riichiWins: 0 },
+  quests: EMPTY_QUESTS,
+  stats: { bestTimeMs: 0, dailies: 0, m4Hands: 0, m4Wins: 0, m4BestFaan: 0, modeBest: {}, duelGames: 0, duelWins: 0, riichiHands: 0, riichiWins: 0, questDays: 0 },
 };
 
 // Seit 1.2.0 (Rechtsprüfung/Ökonomie): Hilfen kosten so viel, dass sie
@@ -141,6 +146,14 @@ export const BONUS_DAILY_CAP = 100;
 /** Tagesbelohnung: 10 Münzen, je Serientag +5, höchstens 50. */
 export function dailyRewardCoins(streak: number): number {
   return Math.min(10 + (Math.max(streak, 1) - 1) * 5, 50);
+}
+
+// Ein gewonnenes Solitaire-Level (Kampagne oder Wiederholung) für die
+// Tagesaufgaben: „Level gewinnen“ und ggf. „3 Sterne“.
+function levelQuests(q: QuestState, stars: number): QuestState {
+  const today = todayStr();
+  const a = bumpQuest(q, today, 'levels');
+  return stars >= 3 ? bumpQuest(a, today, 'stars3') : a;
 }
 
 export function todayStr(d = new Date()): string {
@@ -326,8 +339,62 @@ export function useProgress() {
         bestStars: { ...s.bestStars, [level]: best },
         totalWins: s.totalWins + 1,
         lastPlayedDate: todayStr(),
+        quests: levelQuests(s.quests, stars),
         stats: { ...s.stats, bestTimeMs },
       });
+    },
+    [persist],
+  );
+
+  // Ein schon gelöstes Level noch einmal gespielt (seit 1.9, aus der
+  // Welten-Übersicht). Zählt NICHT als Sieg (totalWins, Erfolge) und bewegt
+  // den Fortschritt nicht — nur bessere Sterne bleiben, und Münzen gibt es
+  // allein für die Verbesserung (`coins` rechnet GameScreen aus).
+  const recordReplay = useCallback(
+    (level: number, stars: number, coins: number) => {
+      const s = stateRef.current;
+      if (!s) return;
+      const today = todayStr();
+      persist({
+        ...s,
+        coins: s.coins + Math.max(0, coins),
+        bestStars: { ...s.bestStars, [level]: Math.max(s.bestStars[level] ?? 0, stars) },
+        quests: bumpQuest(levelQuests(s.quests, stars), today, 'replay'),
+      });
+    },
+    [persist],
+  );
+
+  // Tagesaufgabe weiterzählen (Paare, Bonus-Spiele — die anderen zählen
+  // recordWin/recordReplay/completeDailyChallenge selbst mit).
+  const progressQuest = useCallback(
+    (kind: QuestKind, n = 1) => {
+      const s = stateRef.current;
+      if (!s || n <= 0) return;
+      const next = bumpQuest(s.quests, todayStr(), kind, n);
+      if (next !== s.quests) persist({ ...s, quests: next });
+    },
+    [persist],
+  );
+
+  /** Erledigte Aufgabe abholen. Gibt die gutgeschriebenen Münzen zurück (0 = nichts). */
+  const claimQuest = useCallback(
+    (kind: QuestKind): number => {
+      const s = stateRef.current;
+      if (!s) return 0;
+      const today = todayStr();
+      const q = questsFor(s.quests, today);
+      if (!questDone(q, kind) || q.claimed.includes(kind)) return 0;
+      const claimed = [...q.claimed, kind];
+      const alle = questKindsFor(today).every((k) => claimed.includes(k));
+      const extra = alle && !q.bonus ? QUEST_BONUS : 0;
+      persist({
+        ...s,
+        coins: s.coins + QUEST_COINS + extra,
+        quests: { ...q, claimed, bonus: q.bonus || alle },
+        stats: { ...s.stats, questDays: s.stats.questDays + (extra ? 1 : 0) },
+      });
+      return QUEST_COINS + extra;
     },
     [persist],
   );
@@ -552,6 +619,7 @@ export function useProgress() {
         ...s,
         coins: s.coins + coins,
         lastDailyChallenge: todayStr(),
+        quests: bumpQuest(s.quests, todayStr(), 'daily'),
         stats: { ...s.stats, dailies: s.stats.dailies + 1 },
       });
     },
@@ -635,6 +703,9 @@ export function useProgress() {
     useBooster,
     refillBooster,
     recordWin,
+    recordReplay,
+    progressQuest,
+    claimQuest,
     advanceLevel,
     setSoundOn,
     setVibrate,

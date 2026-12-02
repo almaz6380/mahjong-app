@@ -77,3 +77,9 @@ export function satisfiedAchievements(p: Progress): string[] {
 export function getAchievement(id: string): Achievement | undefined {
   return ACHIEVEMENTS.find((a) => a.id === id);
 }
+
+// Seit 1.9: Tagesaufgaben (zählt Tage, an denen alle drei abgeholt wurden).
+ACHIEVEMENTS.push(
+  { id: 'quests_1', label: 'ach.quests_1', desc: 'ach.quests_1.d', icon: 'scroll', check: (p) => (p.stats.questDays ?? 0) >= 1 },
+  { id: 'quests_30', label: 'ach.quests_30', desc: 'ach.quests_30.d', icon: 'target', check: (p) => (p.stats.questDays ?? 0) >= 30 },
+);

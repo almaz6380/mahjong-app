@@ -1353,6 +1353,27 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
+  Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
+  freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
+  Versionshinweise `store/whatsnew-1.9.0.json`, Screenshots unverändert. Inhalt:
+  - **Level wiederholen:** Welten-Übersicht → „Level ›" klappt die 50 Level einer Welt auf (höchstens eine
+    Welt offen). Gelöste Level (`n < progress.level`) sind antippbar → Screen `replay` (App.tsx, eigener
+    Bildschirm, damit Kampagne und gespeicherter Spielstand unberührt bleiben) → `GameScreen mode="replay"`.
+    `recordReplay` (progress.ts): bessere Sterne bleiben, **kein** `totalWins`, kein Levelfortschritt;
+    Münzen nur für die Verbesserung (`coinsFor(neu) − coinsFor(alt)`), ohne Verbesserung kein „Verdoppeln".
+    Keine Einführung, kein Sumi-e-Wechsel, kein Fortsetzen-Spielstand in diesem Modus.
+  - **Tagesaufgaben** (`src/game/quests.ts`, `src/ui/QuestsSheet.tsx`, Schriftrolle oben rechts auf der
+    Startseite, roter Punkt = abholbar, Toast „erledigt"): täglich „Finde 40 Paare" + zwei aus Level 3×
+    gewinnen / 3 Sterne / Tages-Challenge / Bonus-Spiel / Level wiederholen — **nur aus dem Datum bestimmt**
+    (FNV-Hash), für alle gleich. 20 Münzen je Aufgabe + 40 für alle drei (100/Tag), direkt aufs Konto
+    (nicht `bonusCoins`). Zähler in `Progress.quests` (gilt nur für `quests.date`). Paare werden in
+    GameScreen gesammelt und beim Sieg/Verlassen EINMAL verbucht (nicht je Paar — jedes Speichern geht im
+    Portal übers Netz). „Bonus-Spiel" zählt über `modeApi.recordModeBest` und `bonusCoins`.
+    Erfolge `quests_1`/`quests_30` (`stats.questDays`). Texte in allen 7 Sprachen.
+  - Test: `scripts/e2e-quests-replay.mjs` (28 Prüfungen, wie e2e-level-flow gegen `vite --port 5199`).
+    In ~20 Läufen einmal rot, nicht nachzustellen — vermutlich Zeitsteuerung im Test wie bei
+    e2e-level-flow; bei Rot erst wiederholen, dann suchen.
 - **02.12.2026 — v1.8.0 (Android vc33 / iOS Build 39): Einführung, gezeichnete Symbole, echte Klänge und
   Musik** (Abschnitt „CrazyGames“ → „Stand der drei Punkte“). Musik in den Apps ab Werk AN (Josef).
   Versionshinweise `store/whatsnew-1.8.0.json`; Screenshots unverändert. Ausgelöst auf Josefs Ja

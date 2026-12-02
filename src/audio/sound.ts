@@ -180,7 +180,7 @@ export function playStar() {
 const KNOPF =
   '.big-btn, .text-btn, .small-btn, .icon-btn, .play-btn, .side, .home-rbtn, .coin-pill, .game-row, ' +
   '.allgames-btn, .world-chip, .toggle, .set-nav button, .segment button, .fest-banner, .mode-card, ' +
-  '.design-pick, .album-claim, .link';
+  '.design-pick, .album-claim, .link, .world-toggle, .level-cell';
 export function installButtonSound() {
   document.addEventListener(
     'click',
