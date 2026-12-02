@@ -1,3 +1,4 @@
+import { Glyph } from './ui/Glyph';
 import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from './ui/GameScreen';
 import { Icon } from './ui/Icon';
@@ -173,7 +174,7 @@ export default function App() {
   if (!progress) {
     return (
       <div className="menu">
-        <div className="logo spin">🀄</div>
+        <div className="logo spin"><Glyph name="tile:z5" size={84} /></div>
       </div>
     );
   }
@@ -467,7 +468,7 @@ export default function App() {
       <div className="home-bottom">
         {fest && (
           <button className="fest-banner" onClick={() => setScreen('festival')}>
-            <span className="fest-emoji">{fest.emoji}</span>
+            <span className="fest-emoji"><Glyph name={fest.glyph} size={34} /></span>
             <span className="fest-tx">
               {t(fest.titleKey)}
               <small>{progress.lastFestival === todayStr() ? '✓ ' + t('fest.sub.done') : t('fest.sub', { n: fest.bonus })}</small>
@@ -490,7 +491,7 @@ export default function App() {
               : t('world.meister')}
           </span>
           {world && <span className="world-chip-stars">★ {world.stars}/{world.maxStars}</span>}
-          {chestsReady > 0 && <span className="world-chip-dot" aria-label={t('worlds.chestReady')}>🎁</span>}
+          {chestsReady > 0 && <span className="world-chip-dot" aria-label={t('worlds.chestReady')}><Glyph name="gift" size={15} /></span>}
         </button>
         <button className="allgames-btn" onClick={() => setGamesOpen(true)}>{t('home.allGames')} ›</button>
       </div>
@@ -504,7 +505,7 @@ export default function App() {
             <div className="logo"><RewardIcon size={60} /></div>
             <h2>{t('daily.title')}</h2>
             <p>
-              {t('daily.streak', { n: pendingDaily.streak })}{pendingDaily.streak > 1 && ' 🔥'}
+              {t('daily.streak', { n: pendingDaily.streak })}{pendingDaily.streak > 1 && <> <Glyph name="flame" size={17} className="glyph-warm" /></>}
             </p>
             <p className="coins-won"><Icon name="coin" size={24} /> +{pendingDaily.coins}</p>
             <button
@@ -522,7 +523,7 @@ export default function App() {
       {Capacitor.isNativePlatform() && progress.totalWins >= 1 && !progress.notifyAsked && (
         <div className="overlay">
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="logo">🔔</div>
+            <div className="logo"><Glyph name="bell" size={46} /></div>
             <h2>{t('remind.title')}</h2>
             <p>{t('remind.body')}</p>
             <button className="big-btn" onClick={() => p.setNotify(true)}>
@@ -542,7 +543,7 @@ export default function App() {
 function AchToast({ a }: { a: Achievement }) {
   return (
     <div className="ach-toast">
-      <span className="ach-icon">{a.icon}</span>
+      <span className="ach-icon"><Glyph name={a.icon} size={26} /></span>
       <span>
         <b>{t('ach.unlocked')}</b>
         <small>{t(a.label)}</small>

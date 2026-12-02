@@ -24,7 +24,7 @@ export function FestivalScreen({ fest, claimFestival, spendCoins, onExit }: Prop
     <FigureRound
       key={round}
       layoutName={fig.name}
-      title={`${fest.emoji} ${t(fest.titleKey)}`}
+      title={t(fest.titleKey)}
       sub={t(fig.label)}
       spendCoins={spendCoins}
       onWin={() => setGotBonus(claimFestival(fest.bonus, fest.id))}

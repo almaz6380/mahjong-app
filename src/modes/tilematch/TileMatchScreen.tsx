@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useMemo, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
@@ -137,7 +138,7 @@ export function TileMatchScreen({ api, onExit }: ModeProps) {
       {result === 'won' && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🎉</div>
+            <div className="logo"><Glyph name="party" size={46} /></div>
             <h2>{t('tm.cleared')}</h2>
             <p className="coins-won"><Icon name="coin" size={24} /> +{coins}</p>
             <button className="big-btn" onClick={() => presentFact().then(() => restart(level + 1))}>{t('tm.next')}</button>
@@ -148,7 +149,7 @@ export function TileMatchScreen({ api, onExit }: ModeProps) {
       {result === 'lost' && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">😕</div>
+            <div className="logo"><Glyph name="frown" size={46} /></div>
             <h2>{t('tm.full')}</h2>
             <p>{t('tm.fullText')}</p>
             <button className="big-btn ghost solid" onClick={doRemoveThree}>

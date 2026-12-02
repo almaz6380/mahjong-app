@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { istMeister } from '../game/meister';
 import { Board } from './Board';
@@ -338,7 +339,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
       {deadlock && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🔀</div>
+            <div className="logo"><Glyph name="shuffle" size={46} /></div>
             <h2>{t('game.noMoves')}</h2>
             <p>{noShuffle ? t('game.noShuffleText') : t('game.noMovesText')}</p>
             {!noShuffle && (
@@ -360,7 +361,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
         // Belohnung ins Leere und der Dialog wäre schon zu.
         <div className="overlay" onClick={() => !adBusy && setPurchase(null)}>
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="logo">✨</div>
+            <div className="logo"><Glyph name="sparkles" size={46} /></div>
             <h2>{t('game.boosterEmpty', { b: t(BOOSTER_LABEL[purchase]) })}</h2>
             <p>{t('game.refill')}</p>
             <button

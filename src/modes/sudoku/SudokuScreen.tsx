@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useMemo, useState } from 'react';
 import { PinDigit } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
@@ -120,7 +121,7 @@ export function SudokuScreen({ api, onExit }: ModeProps) {
       {won && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🎉</div>
+            <div className="logo"><Glyph name="party" size={46} /></div>
             <h2>{t('mode.won')}</h2>
             <button className="big-btn" onClick={() => presentFact().then(() => restart(difficulty))}>{t('mode.again')}</button>
           </div>

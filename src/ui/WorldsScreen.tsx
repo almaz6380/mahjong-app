@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph';
 import { useMemo } from 'react';
 import { Icon } from './Icon';
 import { showToast } from './ToastHost';
@@ -57,7 +58,7 @@ export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
                 <div className="world-head">
                   <span className="hanko-chip">{w.index + 1}</span>
                   <span className="world-name">
-                    {w.unlocked ? t(`world.${w.id}`) : '🔒 ' + t(`world.${w.id}`)}
+                    <span className="row-ico" style={{ gap: 5 }}>{!w.unlocked && <Glyph name="lock" size={14} />}{t(`world.${w.id}`)}</span>
                     <small>{t('worlds.levels', { from: w.from, to: w.to })}</small>
                   </span>
                   <span className="world-stars">★ {w.stars}/{w.maxStars}</span>
@@ -73,7 +74,7 @@ export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
                       disabled={!c.reached || c.claimed}
                       onClick={() => open(c)}
                     >
-                      <span className="wc-ico">{c.claimed ? '✓' : c.reached ? '🎁' : '🧰'}</span>
+                      <span className="wc-ico">{c.claimed ? '✓' : <Glyph name={c.reached ? 'gift' : 'chest'} size={16} />}</span>
                       <span className="wc-tx">
                         {t(CHEST_LABEL[c.tier], { n: c.need })}
                         <small>
@@ -88,7 +89,7 @@ export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
           })}
           <div className={'world-card meister' + (current === null ? ' current' : '') + (progress.level >= MEISTER_AB ? '' : ' locked')}>
             <div className="world-head">
-              <span className="hanko-chip">👑</span>
+              <span className="hanko-chip"><Glyph name="crown" size={15} /></span>
               <span className="world-name">
                 {t('world.meister')}
                 <small>{t('worlds.meisterSub', { n: MEISTER_AB })}</small>

@@ -275,17 +275,17 @@ const D: Record<string, Entry> = {
 
   // Anleitung (Solitaire)
   'howto.title': { de: "So geht's", en: 'How to play' },
-  'howto.1': { de: '🎯 Ziel: Räume alle Steine vom Board, indem du gleiche Paare entfernst.', en: '🎯 Goal: clear the board by removing matching pairs.' },
-  'howto.2': { de: '✅ Frei ist ein Stein, wenn nichts darauf liegt und links oder rechts frei ist. Nur freie Steine (hell) sind anklickbar.', en: '✅ A tile is free when nothing lies on top and its left or right side is open. Only free (bright) tiles can be tapped.' },
-  'howto.3': { de: '🀱 Paare: Zwei gleiche Steine. Blumen passen zu allen Blumen, Jahreszeiten zu allen Jahreszeiten.', en: '🀱 Pairs: two identical tiles. Flowers match any flower, seasons match any season.' },
-  'howto.4': { de: '💡 Tipp/Mischen/Zurück sind begrenzte Booster – nachfüllbar mit Münzen oder Video.', en: '💡 Hint/Shuffle/Undo are limited boosters – refill with coins or a video.' },
-  'howto.5': { de: '⭐ Schnell und ohne Hilfen = 3 Sterne und mehr Münzen.', en: '⭐ Fast and without helpers = 3 stars and more coins.' },
-  'howto.6': { de: '🎁 Jeden Tag: Tages-Belohnung + eigene Tages-Challenge.', en: '🎁 Every day: daily reward + a special daily challenge.' },
+  'howto.1': { de: 'Ziel: Räume alle Steine vom Board, indem du gleiche Paare entfernst.', en: 'Goal: clear the board by removing matching pairs.' },
+  'howto.2': { de: 'Frei ist ein Stein, wenn nichts darauf liegt und links oder rechts frei ist. Nur freie Steine (hell) sind anklickbar.', en: 'A tile is free when nothing lies on top and its left or right side is open. Only free (bright) tiles can be tapped.' },
+  'howto.3': { de: 'Paare: Zwei gleiche Steine. Blumen passen zu allen Blumen, Jahreszeiten zu allen Jahreszeiten.', en: 'Pairs: two identical tiles. Flowers match any flower, seasons match any season.' },
+  'howto.4': { de: 'Tipp/Mischen/Zurück sind begrenzte Booster – nachfüllbar mit Münzen oder Video.', en: 'Hint/Shuffle/Undo are limited boosters – refill with coins or a video.' },
+  'howto.5': { de: 'Schnell und ohne Hilfen = 3 Sterne und mehr Münzen.', en: 'Fast and without helpers = 3 stars and more coins.' },
+  'howto.6': { de: 'Jeden Tag: Tages-Belohnung + eigene Tages-Challenge.', en: 'Every day: daily reward + a special daily challenge.' },
 
   // Shop
   'shop.title': { de: 'Shop', en: 'Shop' },
-  'shop.support': { de: 'Käufe unterstützen die Weiterentwicklung 💚', en: 'Purchases support development 💚' },
-  'shop.thanks': { de: 'Danke für deinen Kauf! ✅', en: 'Thanks for your purchase! ✅' },
+  'shop.support': { de: 'Käufe unterstützen die Weiterentwicklung', en: 'Purchases support development' },
+  'shop.thanks': { de: 'Danke für deinen Kauf!', en: 'Thanks for your purchase!' },
   'shop.failed': { de: 'Kauf fehlgeschlagen.', en: 'Purchase failed.' },
   'shop.removeAds': { de: 'Werbung entfernen', en: 'Remove ads' },
   'shop.coinsSmall': { de: '500 Münzen', en: '500 coins' },
@@ -293,7 +293,7 @@ const D: Record<string, Entry> = {
   'shop.coinsLarge': { de: '5.000 Münzen', en: '5,000 coins' },
   'shop.restore': { de: 'Frühere Käufe', en: 'Previous purchases' },
   'shop.restoreBtn': { de: 'Wiederherstellen', en: 'Restore' },
-  'shop.restored': { de: 'Käufe wiederhergestellt! ✅', en: 'Purchases restored! ✅' },
+  'shop.restored': { de: 'Käufe wiederhergestellt!', en: 'Purchases restored!' },
   'shop.restoreNone': { de: 'Keine früheren Käufe gefunden.', en: 'No previous purchases found.' },
 
   // Themes
@@ -372,7 +372,7 @@ const D: Record<string, Entry> = {
   'm4.thinks': { de: '{w} denkt…', en: '{w} is thinking…' },
   'm4.tapDiscard': { de: 'Tippe einen Stein zum Abwerfen', en: 'Tap a tile to discard' },
   'm4.tenpai': { de: 'Bereit – ein Stein fehlt zum Sieg!', en: 'Ready – one tile from winning!' },
-  'm4.win': { de: 'Gewinn 🎉', en: 'Win 🎉' },
+  'm4.win': { de: 'Gewinn', en: 'Win' },
   'm4.pass': { de: 'Weiter', en: 'Pass' },
   'm4.whichChow': { de: 'Welche Straße?', en: 'Which run?' },
   'm4.youWin': { de: 'Du gewinnst!', en: 'You win!' },
@@ -393,10 +393,10 @@ const D: Record<string, Entry> = {
 
   // 4-Spieler-Tutorial
   'tut.title': { de: 'So spielst du Mahjong', en: 'How to play Mahjong' },
-  'tut.1': { de: '🎯 Ziel: Sammle 4 Sätze + 1 Paar. Ein Satz ist ein Drilling (Pung), Vierling (Kong) oder eine Straße (Chow, z. B. 3-4-5 einer Farbe).', en: '🎯 Goal: collect 4 sets + 1 pair. A set is a triplet (pung), quad (kong) or a run (chow, e.g. 3-4-5 of one suit).' },
-  'tut.2': { de: '🔄 Ablauf: Reihum ziehen und einen Stein abwerfen. Wirft ein Gegner etwas Passendes ab, kannst du es beanspruchen (Pung/Kong – Chow nur vom linken Spieler).', en: '🔄 Flow: take turns drawing and discarding. If an opponent discards a tile you need, you can claim it (pung/kong – chow only from the player to your left).' },
-  'tut.3': { de: '🌸 Blumen & Jahreszeiten zählen nicht zur Hand – sie geben Bonus und du ziehst nach.', en: '🌸 Flowers & seasons are not part of your hand – they give a bonus and you draw a replacement.' },
-  'tut.4': { de: '🏆 Mehr Faan = mehr Punkte: z. B. alle Pungs, eine Farbe, Drachen-Drillinge oder Selbstzug.', en: '🏆 More faan = more points: e.g. all pungs, one suit, dragon triplets or self-draw.' },
+  'tut.1': { de: 'Ziel: Sammle 4 Sätze + 1 Paar. Ein Satz ist ein Drilling (Pung), Vierling (Kong) oder eine Straße (Chow, z. B. 3-4-5 einer Farbe).', en: 'Goal: collect 4 sets + 1 pair. A set is a triplet (pung), quad (kong) or a run (chow, e.g. 3-4-5 of one suit).' },
+  'tut.2': { de: 'Ablauf: Reihum ziehen und einen Stein abwerfen. Wirft ein Gegner etwas Passendes ab, kannst du es beanspruchen (Pung/Kong – Chow nur vom linken Spieler).', en: 'Flow: take turns drawing and discarding. If an opponent discards a tile you need, you can claim it (pung/kong – chow only from the player to your left).' },
+  'tut.3': { de: 'Blumen & Jahreszeiten zählen nicht zur Hand – sie geben Bonus und du ziehst nach.', en: 'Flowers & seasons are not part of your hand – they give a bonus and you draw a replacement.' },
+  'tut.4': { de: 'Mehr Faan = mehr Punkte: z. B. alle Pungs, eine Farbe, Drachen-Drillinge oder Selbstzug.', en: 'More faan = more points: e.g. all pungs, one suit, dragon triplets or self-draw.' },
   'tut.start': { de: "Los geht's!", en: "Let's go!" },
 
   // Faan-Muster (scoring4)

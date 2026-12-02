@@ -1,5 +1,6 @@
 // Solitaire-Wettrennen: beide spielen dasselbe Brett, wer zuerst fertig ist, gewinnt.
 
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from '../../ui/Board';
 import { Icon } from '../../ui/Icon';
@@ -74,7 +75,7 @@ export function DuelSolitaire({ session, oppName, oppOnline, onCoins, onExit }: 
     return (
       <div className="app">
         <div className="duel-wait">
-          <div className="logo spin">🀄</div>
+          <div className="logo spin"><Glyph name="tile:z5" size={84} /></div>
         </div>
       </div>
     );
@@ -225,7 +226,7 @@ function SoloRace({
           <div className="level">{t('duel.title')}</div>
           <div className="sub">{session.vsBot ? t('duel.vsAi') : t('duel.vs', { name: oppName })}</div>
         </div>
-        <div className={'coins' + (left < 30000 && running ? ' blitz-low' : '')}>⏱ {fmtTime(elapsed)}</div>
+        <div className={'coins' + (left < 30000 && running ? ' blitz-low' : '')}><Glyph name="timer" size={16} /> {fmtTime(elapsed)}</div>
       </header>
 
       <div className="duel-bars">
@@ -236,7 +237,7 @@ function SoloRace({
         </div>
         <div className="duel-bar-row">
           <span className="duel-bar-name">
-            {session.vsBot ? '🤖 ' : ''}
+            {session.vsBot && <><Glyph name="bot" size={15} /> </>}
             {oppName}
             {!oppOnline && !session.vsBot && <em> · {t('duel.offline')}</em>}
           </span>
@@ -261,7 +262,7 @@ function SoloRace({
           </div>
         )}
         {locked && running && (
-          <div className="duel-lock">🔒 {Math.ceil((lockUntil - now) / 1000)}</div>
+          <div className="duel-lock"><Glyph name="lock" size={20} /> {Math.ceil((lockUntil - now) / 1000)}</div>
         )}
         {stuckSent && !end && (
           <div className="duel-lock wide">

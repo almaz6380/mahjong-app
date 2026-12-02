@@ -1,6 +1,7 @@
 // Riichi 1 gegen 1: Der Gegner sitzt oben, die KI links und rechts.
 // Der Tisch ist der aus RiichiTable — nur dass der Zustand vom Server kommt.
 
+import { Glyph } from '../../ui/Glyph';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../ui/Icon';
 import { Tile } from '../../ui/Tile';
@@ -67,7 +68,7 @@ export function DuelRiichi({ session, oppName, oppOnline, onCoins, onExit }: Pro
     return (
       <div className="app">
         <div className="duel-wait">
-          <div className="logo spin">🀄</div>
+          <div className="logo spin"><Glyph name="tile:z5" size={84} /></div>
         </div>
       </div>
     );
@@ -88,7 +89,7 @@ export function DuelRiichi({ session, oppName, oppOnline, onCoins, onExit }: Pro
     <div className={`seat ${cls}` + (isTurn(p) ? ' active' : '')}>
       <div className="seat-tag">
         {tag(p)} <span className="duel-pts">{view.points[p].toLocaleString()}</span>
-        {view.acting?.seat === p && view.humans.includes(p) && p !== me && <span className="duel-timer"> ⏱ {secs}</span>}
+        {view.acting?.seat === p && view.humans.includes(p) && p !== me && <span className="duel-timer"> <Glyph name="timer" size={13} /> {secs}</span>}
       </div>
       <Back n={view.handCounts[p]} vertical={vertical} />
       <Pond tiles={view.discards[p] as TileCode[]} />
@@ -144,7 +145,7 @@ export function DuelRiichi({ session, oppName, oppOnline, onCoins, onExit }: Pro
         <div className="m4-actions">
           {my?.kind === 'discard' && (
             <div className={'hint-line' + (view.riichi[me] ? ' tenpai' : '')}>
-              {view.riichi[me] ? t('riichi.riichiHint') : t('riichi.discardHint')} · ⏱ {secs}
+              {view.riichi[me] ? t('riichi.riichiHint') : t('riichi.discardHint')} · <Glyph name="timer" size={13} /> {secs}
             </div>
           )}
           {!my && !r && !oppOnline && <div className="hint-line">{t('duel.oppAway')}</div>}
@@ -177,7 +178,7 @@ export function DuelRiichi({ session, oppName, oppOnline, onCoins, onExit }: Pro
       {r && !end && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">{r.winner === me ? '🎉' : r.winner === null ? '🀫' : view.humans.includes(r.winner) ? '😮' : '🤖'}</div>
+            <div className="logo"><Glyph name={r.winner === me ? 'party' : r.winner === null ? 'handshake' : view.humans.includes(r.winner) ? 'users' : 'bot'} size={46} /></div>
             <h2>
               {r.winner === null
                 ? t('m4.wallEmpty')

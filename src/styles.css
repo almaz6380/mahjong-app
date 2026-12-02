@@ -2586,3 +2586,23 @@ html.portal .hb-tag { margin-top: 6px; font-size: 12px; font-weight: 700; letter
 html.portal-flach .home-brand { margin-top: 0; }
 html.portal-flach .hero3d-scene { transform: scale(0.7); transform-origin: center 30%; margin: -22px 0 -38px; }
 html.portal-flach .home-bottom { gap: 8px; }
+
+/* ===========================================================================
+   Gezeichnete Symbole (src/ui/Glyph.tsx) — ersetzen seit 12/2026 die Emojis.
+   =========================================================================== */
+.glyph { display: inline-block; flex: none; vertical-align: -0.18em; }
+.glyph-tile { vertical-align: middle; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.glyph-warm { color: #f0913a; }
+/* Großes Symbol im Kopf eines Dialogs: Gold wie die Münze. */
+.card .logo .glyph { color: #e6b74a; }
+.card .logo .glyph-tile { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4)); }
+.ach-icon { display: grid; place-items: center; }
+.ach-icon .glyph { color: #e6b74a; }
+.ach-toast .ach-icon .glyph { color: #f3cf7a; }
+.fest-emoji { display: grid; place-items: center; }
+.row-ico { display: inline-flex; align-items: center; gap: 8px; }
+.row-ico .glyph { color: #e6b74a; }
+/* Anleitungstexte: Symbol links, Text rechts (früher stand ein Emoji im Text). */
+.howto-zeile { display: flex; align-items: flex-start; gap: 10px; text-align: left; }
+.howto-zeile .glyph { color: #6fd3a0; margin-top: 2px; }
+.wc-ico .glyph, .world-chip-dot .glyph { color: #e6b74a; vertical-align: middle; }

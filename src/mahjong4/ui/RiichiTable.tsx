@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useRiichi } from '../useRiichi';
 import { type TileCode } from '../tiles4';
 import { seatWind, type GameState } from '../engine4';
@@ -139,7 +140,7 @@ export function RiichiTable({ onExit, addCoins, onHandResult }: { onExit: () => 
       {inter?.kind === 'over' && r.result && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">{r.result.winner === 0 ? '🎉' : r.result.winner == null ? '🀫' : '🤖'}</div>
+            <div className="logo"><Glyph name={r.result.winner === 0 ? 'party' : r.result.winner == null ? 'handshake' : 'bot'} size={46} /></div>
             <h2>
               {r.result.winner === 0
                 ? (r.result.tsumo ? t('riichi.winTsumo') : t('riichi.winRon'))
