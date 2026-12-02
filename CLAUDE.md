@@ -541,10 +541,11 @@ Apps tragen weiter den alten Stand (Pieptöne, Emojis), bis ein neuer Build hoch
     Josef bekommt Hörproben; was ihm nicht gefällt, wird über `--nur <name>` neu erzeugt.
   - **Musik-Lautstärke steckt in der Datei** (−27 bzw. −29 LUFS), weil iOS `audio.volume` ignoriert. Lauter
     oder leiser = `lufs` in `klaenge-fertigen.mjs` ändern und neu schneiden, nicht im Code drehen.
-  - **Musik-Schalter** in den Einstellungen (`Progress.musicOn`, Text `set.music`). Vorgabe: **Web und Portal
-    AN, Store-Apps AUS** (`MUSIK_VORGABE` in `progress.ts`) — in der iOS-WebView würde ein `<audio>`-Element
-    die eigene Musik des Nutzers unterbrechen. Ob die Apps Musik ab Werk bekommen, entscheidet Josef nach
-    einem Test am Gerät. Musik läuft nur bei Sound AN, schweigt im Hintergrund-Tab und bei Portal-Stumm.
+  - **Musik-Schalter** in den Einstellungen (`Progress.musicOn`, Text `set.music`). Vorgabe (`MUSIK_VORGABE`
+    in `progress.ts`): **überall AN, auch in den Store-Apps** — Josefs Entscheidung 02.12.2026, bewusst gegen
+    den Einwand, dass ein `<audio>`-Element in der iOS-WebView beim ersten Tipp die eigene Musik/den Podcast
+    des Nutzers unterbrechen kann (am Gerät ungeprüft). Kommen Beschwerden, ist das die erste Stelle.
+    Musik läuft nur bei Sound AN, schweigt im Hintergrund-Tab und bei Portal-Stumm.
   - **Knopf-Klick** an EINER Stelle: `installButtonSound()` (in `main.tsx`) hört auf Klicks und prüft eine
     Klassenliste (`KNOPF` in `sound.ts`). Ein neuer Knopf-Typ, der klicken soll, kommt dort hinein;
     Spielsteine und `.booster` bewusst nicht (eigene Klänge).
@@ -1352,6 +1353,12 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **02.12.2026 — v1.8.0 (Android vc33 / iOS Build 39): Einführung, gezeichnete Symbole, echte Klänge und
+  Musik** (Abschnitt „CrazyGames“ → „Stand der drei Punkte“). Musik in den Apps ab Werk AN (Josef).
+  Versionshinweise `store/whatsnew-1.8.0.json`; Screenshots unverändert. Ausgelöst auf Josefs Ja
+  („ok dann mach den app build“): Android Produktion an alle, iOS hochladen + einreichen.
+  Nächstes Update 1.9 laut Josef: **Level wiederholen** + **Tagesaufgaben** (noch nicht gebaut).
+  **⚠ 1.7.0 ist bei Apple `READY_FOR_SALE`** (asc-submit `nur_status` 27.11.).
 - **24.11.2026 — v1.7.0 AUSGELIEFERT (Android vc32 / iOS Build 38).** Vorher `main` (ab21b6e „Mehr von
   WellApps") in den Zweig gemergt (Konflikt nur in styles.css, beide Blöcke behalten), alle Prüfungen grün.
   Android **vc32 in Produktion an alle** (`android-release` 45452521682, Edit `13706372911802040106`),
