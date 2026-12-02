@@ -34,13 +34,16 @@ interface Api {
   addCoins: (n: number) => void;
   markDoubleUsed: () => void;
   recordWin: (level: number, stars: number, coins: number, elapsedMs?: number) => void;
+  recordReplay: (level: number, stars: number, coins: number) => void;
+  progressQuest: (kind: 'pairs', n: number) => void;
   advanceLevel: () => void;
   completeDailyChallenge: (coins: number) => void;
   bumpAlbum: (ids: string[]) => void;
 }
 
 interface Props {
-  mode: 'level' | 'daily';
+  // 'replay' = ein schon gelöstes Level noch einmal (seit 1.9, aus der Welten-Übersicht)
+  mode: 'level' | 'daily' | 'replay';
   level: number;
   layoutName: string;
   layoutLabel: string;
@@ -66,16 +69,28 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   // sich während einer laufenden Partie nicht ändern, sonst würde ein Rerender
   // (z. B. Münzstand) das Brett neu würfeln.
   const mods = useMemo(
-    () => (mode === 'level' ? modsForLevel(level, getLayout(layoutName).cells.length, { rated: true, kampagne: true }) : KEINE_MODS),
+    () => (mode !== 'daily' ? modsForLevel(level, getLayout(layoutName).cells.length, { rated: true, kampagne: true }) : KEINE_MODS),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
+
+  // Gefundene Paare für die Tagesaufgabe „Paare finden“. Gesammelt und erst
+  // beim Sieg bzw. beim Verlassen des Bretts verbucht — nicht bei jedem Paar,
+  // sonst schriebe jedes Paar den ganzen Spielstand (im Portal: übers Netz).
+  const paareRef = useRef(0);
+  const paareVerbuchen = useRef(() => {});
+  paareVerbuchen.current = () => {
+    if (paareRef.current > 0) api.progressQuest('pairs', paareRef.current);
+    paareRef.current = 0;
+  };
+  useEffect(() => () => paareVerbuchen.current(), []);
 
   const game = useGame(layoutName, {
     mods,
     onSelect: playTap,
     onMatch: (a, b) => {
       playMatch();
+      paareRef.current++;
       // Mythen/Schätze-Paare fürs Album zählen.
       const ids = [a, b]
         .map((x) => x?.face.id ?? '')
@@ -102,7 +117,8 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   const [purchase, setPurchase] = useState<BoosterType | null>(null);
   const [adBusy, setAdBusy] = useState(false); // Video läuft/lädt gerade
   const [noShuffle, setNoShuffle] = useState(false); // Mischen kann nicht mehr helfen
-  const [win, setWin] = useState<{ stars: number; coins: number; doubled: boolean } | null>(null);
+  // `prev` nur bei Wiederholungen: die bisher besten Sterne dieses Levels.
+  const [win, setWin] = useState<{ stars: number; coins: number; doubled: boolean; prev?: number } | null>(null);
   const winHandled = useRef(false);
   // Portal ohne Anzeigen: Belohnung ohne Video. `IS_PORTAL &&` steht vorn, damit
   // die Portal-Texte aus allen anderen Builds herausfallen.
@@ -229,10 +245,18 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
         hiddenCount: game.tiles.filter((x) => x.hidden).length,
         vierer: mods.vierer ?? 0,
       });
+      paareVerbuchen.current();
       if (mode === 'daily') {
         const coins = DAILY_REWARD + stars * 10;
         api.completeDailyChallenge(coins);
         setWin({ stars, coins, doubled: false });
+      } else if (mode === 'replay') {
+        // Münzen nur für den Unterschied zum bisherigen Bestwert — sonst ließe
+        // sich ein leichtes Level endlos für Münzen wiederholen.
+        const prev = progress.bestStars[level] ?? 0;
+        const coins = stars > prev ? coinsFor(stars) - coinsFor(prev) : 0;
+        api.recordReplay(level, stars, coins);
+        setWin({ stars, coins, doubled: false, prev });
       } else {
         const coins = coinsFor(stars);
         api.recordWin(level, stars, coins, snap.elapsedMs);
@@ -278,6 +302,12 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
     void maybeAskForReview(progress.totalWins, adShown);
   }, [level, progress.totalWins, api]);
 
+  // Wiederholung beendet: zurück in die Welten (Werbung wie nach einem Level).
+  const replayDone = useCallback(async () => {
+    await maybeShowInterstitial(level, progress.totalWins);
+    onExit();
+  }, [level, progress.totalWins, onExit]);
+
   // Gewonnene Runde per Zurück-Pfeil verlassen: Level trotzdem gutschreiben,
   // sonst startet das Menü immer wieder dasselbe (bereits gelöste) Level.
   const exitRound = useCallback(() => {
@@ -307,10 +337,13 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
         </button>
         <div className="hud-center">
           <div className="level">
-            {mode === 'level' && <span className="hanko-chip">{level}</span>}
+            {mode !== 'daily' && <span className="hanko-chip">{level}</span>}
             {mode === 'daily' ? title : t('game.levelWord')}
           </div>
-          <div className="sub">{t('game.pairs', { layout: t(layoutLabel), n: game.remaining / 2 })}</div>
+          <div className="sub">
+            {mode === 'replay' && <span className="replay-tag">{t('replay.tag')}</span>}
+            {t('game.pairs', { layout: t(layoutLabel), n: game.remaining / 2 })}
+          </div>
         </div>
         <div className="coins"><Icon name="coin" /> {progress.coins}</div>
       </header>
@@ -406,11 +439,18 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
               ))}
             </div>
             <h2>{mode === 'daily' ? t('game.dailyDone') : t('game.levelDone', { n: level })}</h2>
-            <p className="coins-won">
-              <Icon name="coin" size={24} /> +<CountUp value={win.doubled ? win.coins * 2 : win.coins} />
-              {win.doubled && <span className="doubled"> ×2!</span>}
-            </p>
-            {!win.doubled && doubleAvailable && (
+            {mode === 'replay' && (
+              <p className="replay-result">
+                {win.stars > (win.prev ?? 0) ? t('replay.newBest') : t('replay.noBetter', { n: win.prev ?? 0 })}
+              </p>
+            )}
+            {win.coins > 0 && (
+              <p className="coins-won">
+                <Icon name="coin" size={24} /> +<CountUp value={win.doubled ? win.coins * 2 : win.coins} />
+                {win.doubled && <span className="doubled"> ×2!</span>}
+              </p>
+            )}
+            {win.coins > 0 && !win.doubled && doubleAvailable && (
               <button className="big-btn ghost solid" onClick={doubleCoins} disabled={adBusy}>
                 <span className="btn-ico">
                   <VideoIcon /> {adBusy ? t('game.videoLoading') : rewardFree ? pt('doubleFree') : t('game.doubleCoins')}
@@ -420,6 +460,10 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
             {mode === 'daily' ? (
               <button className="big-btn" onClick={onExit}>
                 {t('common.toMenu')}
+              </button>
+            ) : mode === 'replay' ? (
+              <button className="big-btn" onClick={replayDone}>
+                {t('replay.back')}
               </button>
             ) : (
               <button className="big-btn" onClick={nextLevel}>

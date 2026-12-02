@@ -2551,6 +2551,51 @@ body {
 .wc-ico { font-size: 16px; flex: none; }
 .wc-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .wc-tx small { display: inline-flex; align-items: center; gap: 3px; }
+/* Seit 1.9: Level einer Welt aufklappen und gelöste wiederholen. */
+.world-toggle {
+  display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 4px 0;
+  background: none; border: 0; color: var(--muted, #a9c4b3); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.world-toggle-chev { display: inline-block; transition: transform 0.15s; }
+.world-toggle-chev.auf { transform: rotate(90deg); }
+.world-replay-hint { margin: 4px 0 8px; font-size: 12px; color: var(--muted, #a9c4b3); line-height: 1.35; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin-bottom: 4px; }
+.level-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px 5px;
+  border-radius: 10px; border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  background: rgba(0, 0, 0, 0.18); color: var(--text, #f4ecd8); font: inherit; cursor: pointer;
+}
+.level-cell.voll { border-color: rgba(230, 183, 74, 0.55); }
+.level-cell.jetzt { border-color: rgba(86, 200, 255, 0.7); }
+.level-cell.zu { opacity: 0.4; cursor: default; }
+.lc-n { font-size: 14px; font-weight: 800; line-height: 1.1; }
+.lc-st { font-size: 10px; letter-spacing: -0.5px; color: #e6b74a; min-height: 12px; line-height: 1.2; }
+.replay-tag {
+  display: inline-block; margin-inline-end: 6px; padding: 0 6px; border-radius: 6px;
+  background: rgba(86, 200, 255, 0.2); color: #bfe9ff; font-size: 11px; font-weight: 800;
+}
+.replay-result { margin: 0 0 6px; font-weight: 700; color: var(--muted, #a9c4b3); }
+
+/* Seit 1.9: Tagesaufgaben (Karte über der Startseite). */
+.home-rbtn { position: relative; }
+.quests-card { width: min(380px, 92vw); }
+.quest-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; text-align: left; }
+.quest-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14)); background: rgba(0, 0, 0, 0.16);
+}
+.quest-row.ready { border-color: rgba(230, 183, 74, 0.8); background: rgba(230, 183, 74, 0.14); }
+.quest-row.claimed { opacity: 0.6; }
+.quest-ico { flex: none; display: grid; place-items: center; width: 30px; }
+.quest-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+.quest-tx small { font-size: 11px; font-weight: 600; color: var(--muted, #a9c4b3); }
+.quest-bar { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.quest-bar-fill { display: block; height: 100%; background: linear-gradient(90deg, #35a06d, #e6b74a); }
+.quest-ok { flex: none; width: 52px; text-align: center; color: #7fd0a3; font-size: 18px; font-weight: 800; }
+.quest-row .small-btn { flex: none; }
+.quest-bonus { margin: 0 0 2px; font-weight: 700; font-size: 13px; }
+.quest-reset { margin: 0 0 12px; font-size: 12px; color: var(--muted, #a9c4b3); }
+
 /* Kleine Handys (iPhone SE): Die Startseite ist dort ohnehin eng — Zeile flacher. */
 @media (max-height: 620px) {
   .world-chip { margin-top: 0; padding: 3px 10px; font-size: 12px; }

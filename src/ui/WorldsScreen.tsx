@@ -1,5 +1,5 @@
 import { Glyph } from './Glyph';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Icon } from './Icon';
 import { showToast } from './ToastHost';
 import { playCoins } from '../audio/sound';
@@ -9,12 +9,15 @@ import { allWorlds, worldChests, worldIndexOf, type ChestInfo } from '../game/wo
 import { MEISTER_AB } from '../game/meister';
 
 // Welten-Übersicht (seit 1.7.0): 20 Welten à 50 Level + Meister-Bereich.
-// Reine Anzeige plus Sterne-Truhen; gespielt wird weiter über „Spielen“.
+// Anzeige plus Sterne-Truhen; die Kampagne läuft weiter über „Spielen“.
+// Seit 1.9 klappt jede Welt ihre Level auf: Ein schon gelöstes Level lässt
+// sich dort noch einmal spielen (`onReplay`), um mehr Sterne zu holen.
 // Bewusst keine Bewegung auf den Karten — nur Farbe/Rahmen (iOS-Regeln).
 
 interface Props {
   progress: Progress;
   claimWorldChest: (id: string) => number;
+  onReplay: (level: number) => void;
   onBack: () => void;
 }
 
@@ -24,7 +27,9 @@ const CHEST_LABEL: Record<ChestInfo['tier'], string> = {
   most: 'worlds.chest.stars',
 };
 
-export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
+export function WorldsScreen({ progress, claimWorldChest, onReplay, onBack }: Props) {
+  // Aufgeklappte Welt (Index) — höchstens eine, sonst wird die Liste endlos.
+  const [offen, setOffen] = useState<number | null>(null);
   const worlds = useMemo(() => allWorlds(progress.bestStars, progress.level), [progress.bestStars, progress.level]);
   const current = worldIndexOf(progress.level);
   const meisterDone = Object.keys(progress.bestStars).filter((k) => Number(k) >= MEISTER_AB).length;
@@ -67,6 +72,34 @@ export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
                   </span>
                   <span className="world-stars">★ {w.stars}/{w.maxStars}</span>
                 </div>
+                {w.unlocked && (
+                  <button className="world-toggle" onClick={() => setOffen(offen === w.index ? null : w.index)} aria-expanded={offen === w.index}>
+                    {t('worlds.showLevels')} <span className={'world-toggle-chev' + (offen === w.index ? ' auf' : '')}>›</span>
+                  </button>
+                )}
+                {offen === w.index && (
+                  <>
+                    <p className="world-replay-hint">{t('worlds.replayHint')}</p>
+                    <div className="level-grid">
+                      {Array.from({ length: w.to - w.from + 1 }, (_, i) => w.from + i).map((n) => {
+                        const geloest = n < progress.level;
+                        const sterne = progress.bestStars[n] ?? 0;
+                        return (
+                          <button
+                            key={n}
+                            className={'level-cell' + (geloest ? '' : ' zu') + (n === progress.level ? ' jetzt' : '') + (sterne >= 3 ? ' voll' : '')}
+                            disabled={!geloest}
+                            onClick={() => onReplay(n)}
+                            aria-label={t('game.level', { n })}
+                          >
+                            <span className="lc-n">{n}</span>
+                            <span className="lc-st">{geloest ? '★'.repeat(sterne) + '☆'.repeat(3 - sterne) : ''}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
                 <div className="album-meter">
                   <div className="album-meter-fill" style={{ width: `${pct}%` }} />
                 </div>

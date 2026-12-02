@@ -25,6 +25,8 @@ import { PagodaScreen, PAGODA_FLOORS } from './modes/pagoda/PagodaScreen';
 import { FestivalScreen } from './modes/festival/FestivalScreen';
 import { AlbumScreen } from './ui/AlbumScreen';
 import { WorldsScreen } from './ui/WorldsScreen';
+import { QuestsSheet } from './ui/QuestsSheet';
+import { questsClaimable, questsFor } from './game/quests';
 import { worldIndexOf, worldInfo, openableChests, WORLD_IDS } from './game/worlds';
 import { DuelScreen } from './modes/duel/DuelScreen';
 import { consumeInviteCode, onInviteLink } from './duel/links';
@@ -60,7 +62,7 @@ import { setAmbientLevel } from './ui/SumiE';
 import type { PlacedTile } from './game/engine';
 import { IS_PORTAL, setGameplay } from './portal';
 
-type Screen = 'menu' | 'play' | 'daily' | 'mahjong4' | 'settings' | 'howto' | 'themes' | 'achievements' | 'stats' | 'shop' | 'modes' | 'memory' | 'merge' | 'sudoku' | 'match3' | 'tilematch' | 'blitz' | 'dimensions' | 'connect' | 'lawine' | 'riichi' | 'zen' | 'pagoda' | 'album' | 'festival' | 'duel' | 'worlds';
+type Screen = 'menu' | 'play' | 'daily' | 'mahjong4' | 'settings' | 'howto' | 'themes' | 'achievements' | 'stats' | 'shop' | 'modes' | 'memory' | 'merge' | 'sudoku' | 'match3' | 'tilematch' | 'blitz' | 'dimensions' | 'connect' | 'lawine' | 'riichi' | 'zen' | 'pagoda' | 'album' | 'festival' | 'duel' | 'worlds' | 'replay';
 
 // Portal-Fassung: Bildschirme, auf denen gespielt wird (gameplayStart). Alles
 // andere — Menü, Einstellungen, Shop, Auswahl-Listen — gilt als Pause.
@@ -78,6 +80,9 @@ export default function App() {
   const [dailyBoard, setDailyBoard] = useState<PlacedTile[] | null>(null);
   const [gamesOpen, setGamesOpen] = useState(false);
   const [showDailyReward, setShowDailyReward] = useState(false);
+  const [questsOpen, setQuestsOpen] = useState(false);
+  // Level, das gerade wiederholt wird (Screen 'replay', aus der Welten-Übersicht).
+  const [replayLevel, setReplayLevel] = useState(1);
   // Code aus einem Einladungslink (…/duell/ABC23) — öffnet direkt das Duell.
   const [duelCode, setDuelCode] = useState<string | null>(() => consumeInviteCode());
 
@@ -160,6 +165,15 @@ export default function App() {
     if (progress) setFactsEnabled(progress.showFacts);
   }, [progress?.showFacts]);
 
+  // Tagesaufgabe gerade erledigt → einmal Bescheid sagen (nicht beim Laden).
+  const questsReady = progress ? questsClaimable(questsFor(progress.quests, todayStr()), todayStr()) : 0;
+  const questsBefore = useRef<number | null>(null);
+  useEffect(() => {
+    if (!progress) return;
+    if (questsBefore.current !== null && questsReady > questsBefore.current) showToast(t('quests.done'));
+    questsBefore.current = questsReady;
+  }, [questsReady, progress]);
+
   // Erfolge automatisch freischalten.
   useEffect(() => {
     if (!progress) return;
@@ -192,6 +206,8 @@ export default function App() {
   // sich einen Tagesdeckel. Ist er erreicht, sagt ein Toast es einmal deutlich,
   // statt dass die Münzen stumm ausbleiben.
   const bonusCoins = (n: number) => {
+    // Wer in einem Bonus-Spiel Münzen bekommt, hat eins zu Ende gespielt.
+    if (n > 0) p.progressQuest('bonus');
     const granted = p.addBonusCoins(n);
     if (n > 0 && granted < n) showToast(t('bonus.capReached', { n: BONUS_DAILY_CAP }));
   };
@@ -203,6 +219,8 @@ export default function App() {
     addCoins: p.addCoins,
     markDoubleUsed: p.markDoubleUsed,
     recordWin: p.recordWin,
+    recordReplay: p.recordReplay,
+    progressQuest: p.progressQuest,
     // WICHTIG: Beim Levelaufstieg das fortgesetzte Brett verwerfen. Sonst wird
     // der gespeicherte Spielstand des ALTEN Levels erneut als Startbrett
     // benutzt -> im nächsten Level erschien wieder dieselbe (halb geräumte)
@@ -321,6 +339,7 @@ export default function App() {
     addCoins: bonusCoins,
     spendCoins: p.spendCoins,
     recordModeBest: (key: string, value: number, higher?: boolean) => {
+      p.progressQuest('bonus');
       const better = p.recordModeBest(key, value, higher);
       if (key === event.mode) p.claimEvent(event.bonus);
       return better;
@@ -370,7 +389,41 @@ export default function App() {
       />
     );
   if (screen === 'worlds')
-    return <WorldsScreen progress={progress} claimWorldChest={p.claimWorldChest} onBack={() => setScreen('menu')} />;
+    return (
+      <WorldsScreen
+        progress={progress}
+        claimWorldChest={p.claimWorldChest}
+        onReplay={(n) => {
+          setReplayLevel(n);
+          setRound((r) => r + 1);
+          setScreen('replay');
+        }}
+        onBack={() => setScreen('menu')}
+      />
+    );
+
+  // --- Gelöstes Level wiederholen (seit 1.9) ---
+  // Eigener Bildschirm statt 'play': Die Kampagne (progress.level, gespeicherter
+  // Spielstand zum Fortsetzen) bleibt dabei völlig unberührt.
+  if (screen === 'replay') {
+    const lay = layoutForLevel(replayLevel);
+    return (
+      <>
+        <GameScreen
+          key={`replay-${replayLevel}-${round}`}
+          mode="replay"
+          level={replayLevel}
+          layoutName={lay.name}
+          layoutLabel={lay.label}
+          progress={progress}
+          api={api}
+          onExit={() => setScreen('worlds')}
+          onNewRound={() => setRound((r) => r + 1)}
+        />
+        {achToast && <AchToast a={achToast} />}
+      </>
+    );
+  }
   if (screen === 'album')
     return <AlbumScreen progress={progress} claimAlbum={p.claimAlbum} onBack={() => setScreen('menu')} />;
   if (screen === 'festival') {
@@ -441,6 +494,10 @@ export default function App() {
           <Icon name="coin" /> <span>{progress.coins}</span> <span className="plus">+</span>
         </button>
         <div className="home-actions">
+          <button className="home-rbtn" onClick={() => setQuestsOpen(true)} aria-label={t('quests.title')}>
+            <Glyph name="scroll" size={20} />
+            {questsReady > 0 && <span className="side-dot" />}
+          </button>
           <button className="home-rbtn" onClick={() => setScreen('themes')} aria-label={t('menu.design')}><Icon name="palette" size={20} /></button>
           <button className="home-rbtn" onClick={() => setScreen('settings')} aria-label={t('menu.settings')}><Icon name="gear" size={20} /></button>
         </div>
@@ -503,6 +560,19 @@ export default function App() {
       </div>
 
       {gamesOpen && <GamesSheet items={gameItems} onClose={() => setGamesOpen(false)} />}
+      {questsOpen && (
+        <QuestsSheet
+          quests={progress.quests}
+          onClaim={(k) => {
+            const n = p.claimQuest(k);
+            if (n > 0) {
+              playCoins();
+              showToast(`+${n}`);
+            }
+          }}
+          onClose={() => setQuestsOpen(false)}
+        />
+      )}
 
       {/* Tagesbelohnung: öffnet nur über das Truhen-Symbol, nie automatisch. */}
       {showDailyReward && pendingDaily && (
