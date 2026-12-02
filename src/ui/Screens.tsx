@@ -1,3 +1,4 @@
+import { Glyph, type GlyphName } from './Glyph';
 import { useEffect, useState } from 'react';
 import type { Progress } from '../game/progress';
 import { THEMES, TILE_SKINS, type Theme } from '../game/themes';
@@ -18,6 +19,7 @@ import { rewardFailText } from './reward';
 import { VideoIcon, useRewardFree } from './VideoIcon';
 import { showToast } from './ToastHost';
 import { todayStr } from '../game/progress';
+import { playCoins } from '../audio/sound';
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -47,6 +49,7 @@ export function SettingsScreen({
   progress,
   setSoundOn,
   setVibrate,
+  setMusicOn,
   setNotify,
   setShowFacts,
   setAiLevel,
@@ -58,6 +61,7 @@ export function SettingsScreen({
   progress: Progress;
   setSoundOn: (on: boolean) => void;
   setVibrate: (on: boolean) => void;
+  setMusicOn: (on: boolean) => void;
   setNotify: (on: boolean) => void;
   setShowFacts: (on: boolean) => void;
   setAiLevel: (l: 'easy' | 'normal' | 'hard') => void;
@@ -100,6 +104,17 @@ export function SettingsScreen({
             className={'toggle' + (progress.soundOn ? ' on' : '')}
             onClick={() => setSoundOn(!progress.soundOn)}
             aria-label={t('a11y.sound')}
+          >
+            <span className="knob" />
+          </button>
+        </div>
+        {/* Musik hängt am Sound: ist der aus, ist auch sie still — der Schalter wird dann blass. */}
+        <div className={'row' + (progress.soundOn ? '' : ' row-aus')}>
+          <span>{t('set.music')}</span>
+          <button
+            className={'toggle' + (progress.musicOn ? ' on' : '')}
+            onClick={() => setMusicOn(!progress.musicOn)}
+            aria-label={t('set.music')}
           >
             <span className="knob" />
           </button>
@@ -195,7 +210,7 @@ export function SettingsScreen({
       {confirm && (
         <div className="overlay" onClick={() => setConfirm(false)}>
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="logo">⚠️</div>
+            <div className="logo"><Glyph name="warn" size={46} /></div>
             <h2>{t('set.resetQ')}</h2>
             <p>{t('set.resetText')}</p>
             <button
@@ -219,13 +234,15 @@ export function SettingsScreen({
 }
 
 // --- Kurzanleitung ---------------------------------------------------------
+// Symbol je Absatz (howto.1 … howto.6) — früher stand ein Emoji vorn im Text.
+const HOWTO_GLYPHS: GlyphName[] = ['target', 'check', 'layers', 'bulb', 'star', 'gift'];
 export function HowToScreen({ onBack }: { onBack: () => void }) {
   return (
     <div className="app screen">
       <ScreenHeader title={t('howto.title')} onBack={onBack} />
       <div className="screen-body howto">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <p key={i}>{t(`howto.${i}`)}</p>
+          <p key={i} className="howto-zeile"><Glyph name={HOWTO_GLYPHS[i - 1]} size={20} /><span>{t(`howto.${i}`)}</span></p>
         ))}
       </div>
     </div>
@@ -401,7 +418,7 @@ export function AchievementsScreen({ progress, onBack }: { progress: Progress; o
           const unlocked = progress.achievements.includes(a.id);
           return (
             <div className={'ach' + (unlocked ? ' unlocked' : '')} key={a.id}>
-              <span className="ach-icon">{unlocked ? a.icon : '🔒'}</span>
+              <span className="ach-icon"><Glyph name={unlocked ? a.icon : 'lock'} size={26} /></span>
               <span className="ach-text">
                 <b>{t(a.label)}</b>
                 <small>{t(a.desc)}</small>
@@ -560,6 +577,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
     }
     if (outcome !== 'earned') return showToast(rewardFailText(outcome));
     addCoins?.(PORTAL_VIDEO_COINS);
+    playCoins();
     const n = used + 1;
     try {
       portalMerker.set(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));
@@ -578,7 +596,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
           <span><Icon name="coin" /> {progress.coins}</span>
         </div>
         <div className="row">
-          <span>🪙 {pt('shopCoins')} · +{PORTAL_VIDEO_COINS}</span>
+          <span className="row-ico"><Icon name="coin" /> {pt('shopCoins')} · +{PORTAL_VIDEO_COINS}</span>
           {left > 0 ? (
             <button className="small-btn gold" onClick={claim} disabled={busy}>
               <span className="btn-ico"><VideoIcon size={16} /> {free ? pt('shopClaim') : pt('shopVideo')} ({left})</span>
@@ -643,7 +661,7 @@ function StoreShop({
           return (
             <div className="row" key={p.id}>
               <span>
-                {p.icon} {t(p.label)}
+                <span className="row-ico"><Glyph name={p.icon} size={20} /> {t(p.label)}</span>
               </span>
               {already ? (
                 <span className="tag">{t('common.active')}</span>

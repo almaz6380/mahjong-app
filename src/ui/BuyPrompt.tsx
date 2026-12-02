@@ -7,6 +7,7 @@
 //
 // Rückgabe: 'coins' | 'video' | null (abgebrochen).
 
+import { Glyph } from './Glyph';
 import { useSyncExternalStore } from 'react';
 import { Icon } from './Icon';
 import { VideoIcon, useRewardFree } from './VideoIcon';
@@ -60,7 +61,7 @@ export function BuyPrompt() {
   return (
     <div className="overlay" onClick={() => answer(null)}>
       <div className="card" onClick={(e) => e.stopPropagation()}>
-        <div className="logo">✨</div>
+        <div className="logo"><Glyph name="sparkles" size={46} /></div>
         <h2>{ask.what}</h2>
         <p>{t('buy.how')}</p>
         <button className="big-btn" onClick={() => answer('coins')} disabled={ask.coins < ask.cost}>

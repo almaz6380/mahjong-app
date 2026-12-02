@@ -1,3 +1,4 @@
+import type { GlyphName } from '../ui/Glyph';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
@@ -18,17 +19,17 @@ export interface Product {
   price: string; // Fallback-Anzeigepreis; nativ kommt der echte Preis vom Store
   coins?: number; // Münzen, die der Kauf gutschreibt
   removesAds?: boolean;
-  icon: string;
+  icon: GlyphName; // Symbol aus src/ui/Glyph.tsx
 }
 
 export const PRODUCTS: Product[] = [
-  { id: 'remove_ads', label: 'shop.removeAds', price: '2,99 €', removesAds: true, icon: '🚫' },
+  { id: 'remove_ads', label: 'shop.removeAds', price: '2,99 €', removesAds: true, icon: 'noads' },
   // Bewusst unverändert seit 1.0 (Josef, 04.10.2026). Die Anzeigenamen der
   // Produkte in App Store Connect und Play Console tragen dieselbe Zahl —
   // wer hier etwas ändert, muss sie von Hand nachziehen.
-  { id: 'coins_small', label: 'shop.coinsSmall', price: '0,99 €', coins: 500, icon: '🪙' },
-  { id: 'coins_medium', label: 'shop.coinsMedium', price: '1,99 €', coins: 1500, icon: '💰' },
-  { id: 'coins_large', label: 'shop.coinsLarge', price: '4,99 €', coins: 5000, icon: '💎' },
+  { id: 'coins_small', label: 'shop.coinsSmall', price: '0,99 €', coins: 500, icon: 'coins' },
+  { id: 'coins_medium', label: 'shop.coinsMedium', price: '1,99 €', coins: 1500, icon: 'chest' },
+  { id: 'coins_large', label: 'shop.coinsLarge', price: '4,99 €', coins: 5000, icon: 'gem' },
 ];
 
 // ===========================================================================

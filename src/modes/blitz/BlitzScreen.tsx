@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Board } from '../../ui/Board';
 import { Icon } from '../../ui/Icon';
@@ -110,7 +111,7 @@ export function BlitzScreen({ api, onExit }: ModeProps) {
           <div className="level">{t('blitz.title')}</div>
           <div className="sub">{t('blitz.score', { n: score })}</div>
         </div>
-        <div className={'coins' + (low ? ' blitz-low' : '')}>⏱ {secLeft}s</div>
+        <div className={'coins' + (low ? ' blitz-low' : '')}><Glyph name="timer" size={16} /> {secLeft}s</div>
       </header>
 
       <div className="blitz-bar"><div className={'blitz-bar-fill' + (low ? ' low' : '')} style={{ width: pct + '%' }} /></div>
@@ -133,7 +134,7 @@ export function BlitzScreen({ api, onExit }: ModeProps) {
       {over && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">⏱</div>
+            <div className="logo"><Glyph name="timer" size={46} /></div>
             <h2>{t('blitz.over')}</h2>
             <p className="coins-won">{t('blitz.score', { n: score })}</p>
             {newBest ? <p style={{ color: 'var(--accent)', marginTop: -6 }}>{t('mode.newBest')}</p>

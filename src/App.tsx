@@ -1,3 +1,4 @@
+import { Glyph } from './ui/Glyph';
 import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from './ui/GameScreen';
 import { Icon } from './ui/Icon';
@@ -38,7 +39,7 @@ import { makeDailyBoard, dailyLayoutName, dailyDoneToday } from './game/daily';
 import { todayEvent } from './game/events';
 import { todayStr, BONUS_DAILY_CAP } from './game/progress';
 import { showToast } from './ui/ToastHost';
-import { setSoundEnabled, setHapticsEnabled } from './audio/sound';
+import { setSoundEnabled, setHapticsEnabled, setMusicEnabled, setMusicScene, playCoins, playStar } from './audio/sound';
 import { setLanguage, detectLang, t } from './i18n';
 import { setAdsRemoved } from './ads/admob';
 import { setupDailyReminder } from './notify';
@@ -101,6 +102,8 @@ export default function App() {
   // verfeinert das (Sieg-Karte = Pause); hier steht die grobe Linie je Bildschirm.
   useEffect(() => {
     setGameplay(!MENU_SCREENS.has(screen));
+    // Zwei Musikstücke: eines für die Menüs, ein ruhigeres fürs Spielen.
+    setMusicScene(MENU_SCREENS.has(screen) ? 'menue' : 'spiel');
   }, [screen]);
 
   // Portal-Fassung: Wer zum ersten Mal kommt, landet direkt in Level 1 statt
@@ -141,6 +144,9 @@ export default function App() {
     if (progress) setHapticsEnabled(progress.vibrate);
   }, [progress?.vibrate]);
   useEffect(() => {
+    if (progress) setMusicEnabled(progress.musicOn);
+  }, [progress?.musicOn]);
+  useEffect(() => {
     if (progress) setAdsRemoved(progress.removeAds);
   }, [progress?.removeAds]);
   // Die System-Erlaubnis fuer Mitteilungen wird beim Start NUR erfragt, wenn
@@ -161,6 +167,7 @@ export default function App() {
     if (fresh.length) {
       p.unlockAchievements(fresh);
       setAchToast(getAchievement(fresh[0]) ?? null);
+      playStar();
     }
   }, [progress]);
   useEffect(() => {
@@ -173,7 +180,7 @@ export default function App() {
   if (!progress) {
     return (
       <div className="menu">
-        <div className="logo spin">🀄</div>
+        <div className="logo spin"><Glyph name="tile:z5" size={84} /></div>
       </div>
     );
   }
@@ -303,7 +310,7 @@ export default function App() {
       />
     );
   if (screen === 'settings')
-    return <SettingsScreen progress={progress} setSoundOn={p.setSoundOn} setVibrate={p.setVibrate} setNotify={p.setNotify} setShowFacts={p.setShowFacts} setAiLevel={p.setAiLevel} setLang={p.setLang} resetProgress={p.resetProgress} go={(s) => setScreen(s as Screen)} onBack={() => setScreen('menu')} />;
+    return <SettingsScreen progress={progress} setSoundOn={p.setSoundOn} setVibrate={p.setVibrate} setMusicOn={p.setMusicOn} setNotify={p.setNotify} setShowFacts={p.setShowFacts} setAiLevel={p.setAiLevel} setLang={p.setLang} resetProgress={p.resetProgress} go={(s) => setScreen(s as Screen)} onBack={() => setScreen('menu')} />;
   if (screen === 'stats') return <StatsScreen progress={progress} onBack={() => setScreen('menu')} />;
 
   // Spezialmodi. recordModeBest ist zugleich der Hook fürs Tages-Event:
@@ -467,7 +474,7 @@ export default function App() {
       <div className="home-bottom">
         {fest && (
           <button className="fest-banner" onClick={() => setScreen('festival')}>
-            <span className="fest-emoji">{fest.emoji}</span>
+            <span className="fest-emoji"><Glyph name={fest.glyph} size={34} /></span>
             <span className="fest-tx">
               {t(fest.titleKey)}
               <small>{progress.lastFestival === todayStr() ? '✓ ' + t('fest.sub.done') : t('fest.sub', { n: fest.bonus })}</small>
@@ -490,7 +497,7 @@ export default function App() {
               : t('world.meister')}
           </span>
           {world && <span className="world-chip-stars">★ {world.stars}/{world.maxStars}</span>}
-          {chestsReady > 0 && <span className="world-chip-dot" aria-label={t('worlds.chestReady')}>🎁</span>}
+          {chestsReady > 0 && <span className="world-chip-dot" aria-label={t('worlds.chestReady')}><Glyph name="gift" size={15} /></span>}
         </button>
         <button className="allgames-btn" onClick={() => setGamesOpen(true)}>{t('home.allGames')} ›</button>
       </div>
@@ -504,13 +511,14 @@ export default function App() {
             <div className="logo"><RewardIcon size={60} /></div>
             <h2>{t('daily.title')}</h2>
             <p>
-              {t('daily.streak', { n: pendingDaily.streak })}{pendingDaily.streak > 1 && ' 🔥'}
+              {t('daily.streak', { n: pendingDaily.streak })}{pendingDaily.streak > 1 && <> <Glyph name="flame" size={17} className="glyph-warm" /></>}
             </p>
             <p className="coins-won"><Icon name="coin" size={24} /> +{pendingDaily.coins}</p>
             <button
               className="big-btn"
               onClick={() => {
                 claimDaily();
+                playCoins();
                 setShowDailyReward(false);
               }}
             >
@@ -522,7 +530,7 @@ export default function App() {
       {Capacitor.isNativePlatform() && progress.totalWins >= 1 && !progress.notifyAsked && (
         <div className="overlay">
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="logo">🔔</div>
+            <div className="logo"><Glyph name="bell" size={46} /></div>
             <h2>{t('remind.title')}</h2>
             <p>{t('remind.body')}</p>
             <button className="big-btn" onClick={() => p.setNotify(true)}>
@@ -542,7 +550,7 @@ export default function App() {
 function AchToast({ a }: { a: Achievement }) {
   return (
     <div className="ach-toast">
-      <span className="ach-icon">{a.icon}</span>
+      <span className="ach-icon"><Glyph name={a.icon} size={26} /></span>
       <span>
         <b>{t('ach.unlocked')}</b>
         <small>{t(a.label)}</small>

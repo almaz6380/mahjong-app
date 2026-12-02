@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { baueLevel, bedeckt, CH, CW, DXL, DYL, KH, KW } from './board';
 import { Tile, TileBack } from '../../ui/Tile';
@@ -174,7 +175,7 @@ export function MemoryScreen({ api, onExit }: ModeProps) {
       {won && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🎉</div>
+            <div className="logo"><Glyph name="party" size={46} /></div>
             <h2>{t('mode.won')}</h2>
             <p>{moves} {t('mode.moves')}</p>
             <button className="big-btn" onClick={() => presentFact().then(() => neuesLevel(level + 1))}>

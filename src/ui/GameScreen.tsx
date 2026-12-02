@@ -1,3 +1,4 @@
+import { Glyph } from './Glyph';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { istMeister } from '../game/meister';
 import { Board } from './Board';
@@ -8,6 +9,7 @@ import { starsFor, coinsFor } from '../game/scoring';
 import { modsForLevel, KEINE_MODS } from '../game/modifiers';
 import { getLayout } from '../game/layouts';
 import { BOOSTER_COST, todayStr, type BoosterType, type Progress } from '../game/progress';
+import { isPair } from '../game/tiles';
 import { DAILY_REWARD } from '../game/daily';
 import { saveSession, clearSession } from '../game/session';
 import { maybeShowInterstitial, requestReward, type RewardOutcome } from '../ads/admob';
@@ -17,7 +19,7 @@ import { showToast } from './ToastHost';
 import { WinCeremony } from './WinCeremony';
 import { Sakura } from './Sakura';
 import { setAmbientLevel } from './SumiE';
-import { playTap, playMatch, playInvalid, playWin, playKoto } from '../audio/sound';
+import { playTap, playMatch, playInvalid, playWin, playKoto, playHint, playShuffle, playCoins } from '../audio/sound';
 import { t } from '../i18n';
 import type { PlacedTile } from '../game/engine';
 import { IS_PORTAL, setGameplay } from '../portal';
@@ -110,21 +112,47 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   useEffect(() => {
     if (mode === 'level') setAmbientLevel(level);
     if (!initial) playKoto();
-    // Portal-Fassung: Neue Spieler landen ohne Startseite direkt hier — ein Satz
-    // dazu, was zu tun ist (verzögert, sonst liegt er unter dem Ladebildschirm).
-    if (IS_PORTAL && mode === 'level' && level === 1 && progress.totalWins === 0) {
-      const id = setTimeout(() => showToast(pt('coach')), 1400);
-      return () => clearTimeout(id);
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // --- Einführung: die ersten Züge im allerersten Level ---------------------
+  // Wer noch kein Level gewonnen hat, bekommt in Level 1 zwei Paare gezeigt
+  // (derselbe Rahmen wie beim Tipp, aber ohne Booster-Verbrauch und ohne Abzug
+  // in der Sternwertung) und drei kurze Sätze dazu. Danach spielt er allein.
+  // Bewusst im Spiel statt als Textseite davor: Die Anleitung in den
+  // Einstellungen liest am Anfang niemand, und Portale lehnen Spiele ohne
+  // Einführung ab (siehe CLAUDE.md, Abschnitt „CrazyGames").
+  const einfuehrung = mode === 'level' && level === 1 && progress.totalWins === 0;
+  const geraeumt = (game.tileCount - game.remaining) / 2;
+  const tutSchritt = !einfuehrung || game.won ? 0 : geraeumt === 0 ? 1 : geraeumt === 1 ? 2 : geraeumt <= 3 ? 3 : 0;
+  const tutPaar = useMemo<[number, number] | null>(() => {
+    if (tutSchritt !== 1 && tutSchritt !== 2) return null;
+    const frei = game.tiles.filter((x) => !x.removed && game.freeSet.has(x.key));
+    // Ist schon ein Stein gewählt, dessen Partner zeigen — sonst das erste freie Paar.
+    const gewaehlt = frei.find((x) => x.key === game.selected);
+    if (gewaehlt) {
+      const partner = frei.find((x) => x.key !== gewaehlt.key && isPair(gewaehlt, x));
+      if (partner) return [gewaehlt.key, partner.key];
+    }
+    for (let i = 0; i < frei.length; i++)
+      for (let j = i + 1; j < frei.length; j++) if (isPair(frei[i], frei[j])) return [frei[i].key, frei[j].key];
+    return null;
+  }, [tutSchritt, game.tiles, game.freeSet, game.selected]);
 
   // false = die Aktion hat nichts bewirkt (Mischen ohne lösbare Verteilung).
   const doAction = useCallback(
     (t: BoosterType): boolean => {
-      if (t === 'hint') game.hint();
-      else if (t === 'shuffle') return game.shuffle();
-      else game.undo();
+      if (t === 'hint') {
+        game.hint();
+        playHint();
+      } else if (t === 'shuffle') {
+        const ok = game.shuffle();
+        if (ok) playShuffle();
+        return ok;
+      } else {
+        game.undo();
+        playTap();
+      }
       return true;
     },
     [game],
@@ -229,6 +257,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
     }
     if (outcome === 'earned') {
       api.addCoins(win.coins);
+      playCoins();
       api.markDoubleUsed();
       setWin({ ...win, doubled: true });
     } else {
@@ -286,13 +315,20 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
         <div className="coins"><Icon name="coin" /> {progress.coins}</div>
       </header>
 
+      {tutSchritt > 0 && (
+        <div className="tut-zeile" role="status">
+          <span className="tut-nr">{tutSchritt}/3</span>
+          <span key={tutSchritt} className="tut-text">{t(`intro.${tutSchritt}`)}</span>
+        </div>
+      )}
+
       <Board
         tiles={game.tiles}
         fading={game.fading}
         freeSet={game.freeSet}
         revealed={game.revealed}
         selected={game.selected}
-        hintPair={game.hintPair}
+        hintPair={tutPaar ?? game.hintPair}
         onTile={game.clickTile}
       />
 
@@ -312,7 +348,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
       {deadlock && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🔀</div>
+            <div className="logo"><Glyph name="shuffle" size={46} /></div>
             <h2>{t('game.noMoves')}</h2>
             <p>{noShuffle ? t('game.noShuffleText') : t('game.noMovesText')}</p>
             {!noShuffle && (
@@ -334,7 +370,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
         // Belohnung ins Leere und der Dialog wäre schon zu.
         <div className="overlay" onClick={() => !adBusy && setPurchase(null)}>
           <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="logo">✨</div>
+            <div className="logo"><Glyph name="sparkles" size={46} /></div>
             <h2>{t('game.boosterEmpty', { b: t(BOOSTER_LABEL[purchase]) })}</h2>
             <p>{t('game.refill')}</p>
             <button

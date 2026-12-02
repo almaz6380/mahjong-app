@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useMemo, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
@@ -118,7 +119,7 @@ export function DimensionsScreen({ api, onExit }: ModeProps) {
       {won && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🎉</div>
+            <div className="logo"><Glyph name="party" size={46} /></div>
             <h2>{t('dim.cleared')}</h2>
             <button className="big-btn" onClick={() => presentFact().then(() => restart(level + 1))}>{t('tm.next')}</button>
             <button className="text-btn" onClick={onExit}>{t('common.toMenu')}</button>

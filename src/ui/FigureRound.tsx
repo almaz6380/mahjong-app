@@ -3,7 +3,7 @@ import { Board } from './Board';
 import { Icon } from './Icon';
 import { useGame } from '../game/useGame';
 import { BOOSTER_COST } from '../game/progress';
-import { playTap, playMatch, playInvalid, playWin, playKoto } from '../audio/sound';
+import { playTap, playMatch, playInvalid, playWin, playKoto, playHint, playShuffle } from '../audio/sound';
 import { t } from '../i18n';
 import { maybeShowInterstitialModes } from '../ads/admob';
 import type { PlacedTile } from '../game/engine';
@@ -80,8 +80,10 @@ export function FigureRound({
 
   const boost = (kind: 'hint' | 'shuffle') => {
     if (!freeBoosters && spendCoins && !spendCoins(BOOSTER_COST[kind])) return;
-    if (kind === 'hint') game.hint();
-    else game.shuffle();
+    if (kind === 'hint') {
+      game.hint();
+      playHint();
+    } else if (game.shuffle()) playShuffle();
   };
 
   return (

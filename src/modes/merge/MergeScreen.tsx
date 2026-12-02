@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tile } from '../../ui/Tile';
 import { Icon } from '../../ui/Icon';
@@ -125,7 +126,7 @@ export function MergeScreen({ api, onExit }: ModeProps) {
       {over && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🔀</div>
+            <div className="logo"><Glyph name="shuffle" size={46} /></div>
             <h2>{t('mode.gameOver')}</h2>
             <p className="coins-won">{score}</p>
             {newBest && <p style={{ color: 'var(--accent)', marginTop: -8 }}>{t('mode.newBest')}</p>}

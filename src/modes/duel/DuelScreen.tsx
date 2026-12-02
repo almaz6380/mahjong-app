@@ -1,6 +1,7 @@
 // Duell: Menü (Spiel wählen, Freund einladen, Code eingeben, zufälliger
 // Gegner), Warteraum und Übergabe an das jeweilige Spiel.
 
+import { Glyph } from '../../ui/Glyph';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
@@ -298,14 +299,14 @@ export function DuelScreen({ addCoins, onResult, initialCode, onOpenRiichi, onEx
         <ScreenHeader title={t('duel.random')} onBack={leave} />
         <div className="screen-body duel-hub">
           <div className="duel-card">
-            <div className="logo spin">🀄</div>
+            <div className="logo spin"><Glyph name="tile:z5" size={84} /></div>
             <p className="duel-label">{t('duel.searching')}</p>
             <p className="duel-note">{Math.floor(waited / 1000)} s</p>
             {waited >= QUEUE_FALLBACK_MS && (
               <>
                 <p className="duel-note">{t('duel.nobody')}</p>
                 {game === 'solitaire' ? (
-                  <button className="big-btn" onClick={vsAi}>🤖 {t('duel.playAi')}</button>
+                  <button className="big-btn" onClick={vsAi}><span className="btn-ico"><Glyph name="bot" size={18} /> {t('duel.playAi')}</span></button>
                 ) : (
                   <button
                     className="big-btn"
@@ -347,7 +348,7 @@ export function DuelScreen({ addCoins, onResult, initialCode, onOpenRiichi, onEx
         </button>
         <button className="big-btn ghost" onClick={random} disabled={view.k === 'busy'}>{t('duel.random')}</button>
         {game === 'solitaire' && (
-          <button className="text-btn" onClick={vsAi} disabled={view.k === 'busy' || !me}>🤖 {t('duel.playAi')}</button>
+          <button className="text-btn" onClick={vsAi} disabled={view.k === 'busy' || !me}><Glyph name="bot" size={15} /> {t('duel.playAi')}</button>
         )}
 
         {me && (
@@ -356,7 +357,7 @@ export function DuelScreen({ addCoins, onResult, initialCode, onOpenRiichi, onEx
               <small>{t('duel.yourName')}</small>
               <b>{me.name}</b>
             </span>
-            <button className="small-btn" onClick={() => rerollName().then(setMe)}>🎲</button>
+            <button className="small-btn" onClick={() => rerollName().then(setMe)} aria-label="↻"><Glyph name="dice" size={18} /></button>
           </div>
         )}
       </div>

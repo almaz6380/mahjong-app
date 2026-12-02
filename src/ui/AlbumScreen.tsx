@@ -1,6 +1,7 @@
 import { Icon } from './Icon';
 import { Tile } from './Tile';
 import { t } from '../i18n';
+import { playCoins } from '../audio/sound';
 import type { Progress } from '../game/progress';
 
 // Mythen-Album: gesammelte Mythen- & Schätze-Paare mit kleinen Texten zur
@@ -57,7 +58,7 @@ export function AlbumScreen({ progress, claimAlbum, onBack }: Props) {
                   <div className="album-count">
                     {t('album.pairs', { n, max: ALBUM_GOAL })}
                     {complete && !claimed && (
-                      <button className="album-claim" onClick={() => claimAlbum(id, ALBUM_REWARD)}>
+                      <button className="album-claim" onClick={() => claimAlbum(id, ALBUM_REWARD) && playCoins()}>
                         <Icon name="coin" size={14} /> +{ALBUM_REWARD}
                       </button>
                     )}

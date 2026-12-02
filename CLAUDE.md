@@ -519,6 +519,44 @@ Ablehnungsgründen von Playgama, wiki.playgama.com/playgama/game-requirements, g
 normale App (sie helfen auch den Store-Apps); erst danach wird wieder ein Portal versucht. Ein Umbau NUR für
 Portale (echtes Querformat) ist vorerst nicht beauftragt.
 
+**Stand der drei Punkte (Branch `claude/mahjong-qualitaet`, 02.12.2026 — noch nicht auf `main`, nicht in den Stores):**
+- ✅ **Einführung:** In Level 1 werden, solange noch kein Level gewonnen ist, die ersten beiden Paare markiert
+  (GameScreen: `tutSchritt`/`tutPaar`, Texte `intro.1–3` in allen sieben Sprachen). Die Zeile sitzt ZWISCHEN
+  Kopfzeile und Brett, damit sie keine Steine verdeckt. Tipp-Steine werden zusätzlich hell eingefärbt.
+  ⚠ `tut.1–4` gab es schon — das ist die Anleitung des 4-Spieler-Tischs, nicht diese Einführung.
+- ✅ **Symbole:** `src/ui/Glyph.tsx` (lucide-react + `tile:<motiv>` für kleine Spielsteine) ersetzt rund 140
+  Emojis. Neue Stellen: nie wieder ein Emoji ins JSX oder in einen Text — `<Glyph name="…" />` nehmen.
+  Kosten: Hauptdatei +30 KB.
+- ✅ **Ton (02.12.2026):** `src/audio/sound.ts` spielt jetzt **Dateien** — zehn Klänge (`tap, button, match,
+  invalid, win, start, coins, star, shuffle, hint`) über WebAudio-Puffer und zwei Musikstücke (`musik-menue`,
+  `musik-spiel`, je 2 min in Schleife) über `<audio>`. Kein Oszillator mehr; die Portal-Prüfung zählt das mit
+  (`__synth` muss 0 bleiben). Alles liegt unter `src/assets/audio/` (3 MB, davon 2,8 MB Musik).
+  - **Herkunft:** `scripts/klaenge-erzeugen.mjs` (kie.ai, `KIE_API_KEY`; Klänge `ai-music-api/sounds`, Musik
+    `/generate` V5 instrumental) → Rohdateien in `out/audio/roh/` (gitignored, je zwei Fassungen) →
+    `scripts/klaenge-fertigen.mjs` schneidet das saubere Stück heraus und gleicht die Pegel an. Gekostet hat
+    die ganze Runde 49 Credits ≈ 0,25 $. **Erzeugte Klänge sind nicht wiederholbar** — die gewählten Dateien
+    sind deshalb eingecheckt; wer neu erzeugt, bekommt andere. fal.ai war an dem Tag gesperrt (Guthaben leer).
+  - ⚠ **Ausgewählt wurde nach Messwerten, nicht nach Gehör** (Länge, Stille, Pegel) — Claude kann nicht hören.
+    Josef bekommt Hörproben; was ihm nicht gefällt, wird über `--nur <name>` neu erzeugt.
+  - **Musik-Lautstärke steckt in der Datei** (−27 bzw. −29 LUFS), weil iOS `audio.volume` ignoriert. Lauter
+    oder leiser = `lufs` in `klaenge-fertigen.mjs` ändern und neu schneiden, nicht im Code drehen.
+  - **Musik-Schalter** in den Einstellungen (`Progress.musicOn`, Text `set.music`). Vorgabe: **Web und Portal
+    AN, Store-Apps AUS** (`MUSIK_VORGABE` in `progress.ts`) — in der iOS-WebView würde ein `<audio>`-Element
+    die eigene Musik des Nutzers unterbrechen. Ob die Apps Musik ab Werk bekommen, entscheidet Josef nach
+    einem Test am Gerät. Musik läuft nur bei Sound AN, schweigt im Hintergrund-Tab und bei Portal-Stumm.
+  - **Knopf-Klick** an EINER Stelle: `installButtonSound()` (in `main.tsx`) hört auf Klicks und prüft eine
+    Klassenliste (`KNOPF` in `sound.ts`). Ein neuer Knopf-Typ, der klicken soll, kommt dort hinein;
+    Spielsteine und `.booster` bewusst nicht (eigene Klänge).
+  - `vite.config.ts`: `assetsInlineLimit` nimmt `.mp3` aus — sonst landen die zwei kleinsten Klänge als
+    `data:`-Adresse im Skript statt als Datei im Paket.
+  - Portal-Paket jetzt 6,1 MB (vorher 3 MB); bis zum Spielstart werden nur die Klänge geladen (~180 KB),
+    die Musik erst mit der ersten Berührung.
+  - ⚠ `scripts/e2e-level-flow.mjs` schlägt beim ERSTEN Lauf nach dem Start von `vite` (oder nach einer
+    Dateiänderung) fehl — der kalte Server ist langsamer als die festen Wartezeiten des Tests. Einmal
+    vorwärmen (Seite aufrufen oder Test zweimal laufen lassen); warm ist er stabil grün.
+  - **Ungeprüft:** echter Klang am iPhone/Android (Latenz, Stummschalter, Zusammenspiel mit fremder Musik),
+    Safari.
+
 Verlauf davor — 01.12.2026: eingereicht, „AWAITING REVIEW". Josef hat es selbst eingereicht (Konto `almaz6380` auf
 developer.crazygames.com → My Games), Game ID **192824**, Build `c6ae4edf-4d2a-40ca-b8a8-e07f2e2ed480`, Stufe
 „Basic". In der Vorschau des Portals lief der Build: „Gameplay Start" erkannt, 3 MB gesamt, 0,4 MB bis zum

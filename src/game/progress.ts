@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Preferences } from './storage';
 import { subscribeCoinCredits } from '../store/iap';
 import { chestReached } from './worlds';
@@ -25,6 +26,7 @@ export interface Progress {
   // v0.3
   soundOn: boolean;
   vibrate: boolean; // Vibration beim Antippen/Treffer (getrennt vom Klang)
+  musicOn: boolean; // Hintergrundmusik (seit 1.9; läuft nur, wenn auch der Sound an ist)
   removeAds: boolean;
   theme: string;
   ownedThemes: string[];
@@ -76,6 +78,14 @@ export interface Progress {
 
 const STORAGE_KEY = 'mahjong.progress.v1';
 
+// Musik ist im Browser und im Portal von Anfang an AN, in den Store-Apps AUS.
+// Grund: In der iOS-WebView übernimmt ein <audio>-Element die Tonausgabe des
+// Geräts — wer nebenher eigene Musik oder einen Podcast hört, dem würde das
+// Spiel sie beim ersten Tipp abwürgen. Im Browser erwartet man Spielmusik,
+// in einer App, die bisher stumm war, nicht. Der Schalter steht in den
+// Einstellungen; alte Spielstände ohne das Feld bekommen dieselbe Vorgabe.
+const MUSIK_VORGABE = !Capacitor.isNativePlatform();
+
 const DEFAULT: Progress = {
   level: 1,
   coins: 100,
@@ -87,6 +97,7 @@ const DEFAULT: Progress = {
   totalWins: 0,
   soundOn: true,
   vibrate: true,
+  musicOn: MUSIK_VORGABE,
   removeAds: false,
   theme: 'classic',
   ownedThemes: ['classic'],
@@ -344,6 +355,15 @@ export function useProgress() {
       const s = stateRef.current;
       if (!s) return;
       persist({ ...s, vibrate: on });
+    },
+    [persist],
+  );
+
+  const setMusicOn = useCallback(
+    (on: boolean) => {
+      const s = stateRef.current;
+      if (!s) return;
+      persist({ ...s, musicOn: on });
     },
     [persist],
   );
@@ -619,6 +639,7 @@ export function useProgress() {
     advanceLevel,
     setSoundOn,
     setVibrate,
+    setMusicOn,
     setNotify,
     setShowFacts,
     claimEvent,

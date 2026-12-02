@@ -15,7 +15,7 @@ import symbolZhong from './assets/symbol-zhong.webp'
 import { nextFact } from './game/facts'
 import { detectLang, setLanguage, factText } from './i18n'
 import { IS_PORTAL, initPortal, installPortalGuards, onPortalMute, portalLoadingStart, portalLoadingStop } from './portal'
-import { setForcedMute } from './audio/sound'
+import { setForcedMute, installButtonSound } from './audio/sound'
 
 // Start in eine Funktion gefasst: Die Portal-Fassung wartet vorher kurz auf das
 // SDK des Portals (Sprache und Ton-Einstellung kommen von dort). Alle anderen
@@ -90,6 +90,8 @@ createRoot(document.getElementById('root')!).render(
   })
 })()
 }
+
+installButtonSound()
 
 if (IS_PORTAL) {
   installPortalGuards()

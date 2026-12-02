@@ -1,5 +1,6 @@
 // Ergebniskarte nach einem Duell (Solitaire und Riichi).
 
+import { Glyph } from '../../ui/Glyph';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../ui/Icon';
 import { t } from '../../i18n';
@@ -73,7 +74,7 @@ export function DuelResult({
   return (
     <div className="overlay">
       <div className="card duel-result">
-        <div className="logo">{won === true ? '🏆' : won === false ? '🥈' : '🤝'}</div>
+        <div className="logo"><Glyph name={won === true ? 'trophy' : won === false ? 'medal' : 'handshake'} size={46} /></div>
         <h2>{won === true ? t('duel.won') : won === false ? t('duel.lost') : t('duel.draw')}</h2>
         <p className="duel-reason">{t(`duel.reason.${end.reason}`)}</p>
         <div className="duel-score">
@@ -82,7 +83,7 @@ export function DuelResult({
             <b>{line(me)}</b>
           </div>
           <div className={won === false ? 'win' : ''}>
-            <span>{vsBot ? '🤖 ' : ''}{oppName}</span>
+            <span>{vsBot && <><Glyph name="bot" size={15} /> </>}{oppName}</span>
             <b>{line(other)}</b>
           </div>
         </div>

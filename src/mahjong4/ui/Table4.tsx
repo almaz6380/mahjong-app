@@ -1,3 +1,4 @@
+import { Glyph } from '../../ui/Glyph';
 import { useState } from 'react';
 import { useMahjong4 } from '../useMahjong4';
 import { type TileCode } from '../tiles4';
@@ -188,7 +189,7 @@ export function Table4({
             <h2>{t('tut.title')}</h2>
             <div className="tut-list">
               {[1, 2, 3, 4].map((i) => (
-                <p key={i}>{t(`tut.${i}`)}</p>
+                <p key={i} className="howto-zeile"><Glyph name={(['target', 'refresh', 'flower', 'trophy'] as const)[i - 1]} size={20} /><span>{t(`tut.${i}`)}</span></p>
               ))}
             </div>
             <button
@@ -248,7 +249,7 @@ export function Table4({
       {inter?.kind === 'handEnd' && g4.handResult && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">{g4.handResult.winner === 0 ? '🎉' : g4.handResult.winner == null ? '🀫' : '🤖'}</div>
+            <div className="logo"><Glyph name={g4.handResult.winner === 0 ? 'party' : g4.handResult.winner == null ? 'handshake' : 'bot'} size={46} /></div>
             <h2>
               {g4.handResult.winner === 0 ? t('m4.youWin') : g4.handResult.winner == null ? t('m4.wallEmpty') : t('m4.someoneWins', { w: windName(seatWind(g, g4.handResult.winner)) })}
             </h2>
@@ -271,7 +272,7 @@ export function Table4({
       {inter?.kind === 'matchEnd' && (
         <div className="overlay">
           <div className="card">
-            <div className="logo">🏆</div>
+            <div className="logo"><Glyph name="trophy" size={46} /></div>
             <h2>{t('m4.matchOver')}</h2>
             <div className="faan-list">
               {standings(g4.match).map((p, rank) => (
