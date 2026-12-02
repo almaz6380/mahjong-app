@@ -1376,8 +1376,9 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   (`android-release` 46962089426, Edit `03753042721049039789`); Web + github.io auf `index-BpKA8oNg.js`.
   ⚠ **iOS-Lauf 46962094975 abgebrochen, ohne zu bauen:** „The job was not acquired by Runner of type
   hosted even after multiple attempts“ (GitHub: macOS-Kapazität knapp) — 15 Min. Warteschlange, dann
-  `cancelled`. Kein Fehler im Projekt, nichts hochgeladen; **Build 41 existiert noch nicht.** Neustart nur
-  mit Josefs Ja (Läufer `github` erneut oder `mac`).
+  `cancelled`. Kein Fehler im Projekt, nichts hochgeladen. Auf Josefs Ja neu gestartet: **`ios-release`
+  46971458578 grün, Build 41 hochgeladen** (UPLOAD SUCCEEDED, 1 Warnung). Einreichen nach 1.8-Freigabe
+  per Check-in (send_later), version 1.10.0, build 41, notes_file `store/whatsnew-1.10.0-ios.json`.
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
