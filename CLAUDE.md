@@ -1372,7 +1372,12 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   „Münz-Ökonomie“ → „Freiwillige Videos seit 1.10“; Josefs „Ja mach fertig“). Münzpreise unverändert.
   Web + github.io + Android sofort. **iOS: 1.9 (Build 40) wird übersprungen** — eingereicht wird nach der
   1.8-Freigabe direkt 1.10.0/Build 41 mit `store/whatsnew-1.10.0-ios.json` (enthält 1.9 + 1.10);
-  Android-Hinweise `store/whatsnew-1.10.0.json` (nur 1.10).
+  Android-Hinweise `store/whatsnew-1.10.0.json` (nur 1.10). **Android vc35 in Produktion an alle**
+  (`android-release` 46962089426, Edit `03753042721049039789`); Web + github.io auf `index-BpKA8oNg.js`.
+  ⚠ **iOS-Lauf 46962094975 abgebrochen, ohne zu bauen:** „The job was not acquired by Runner of type
+  hosted even after multiple attempts“ (GitHub: macOS-Kapazität knapp) — 15 Min. Warteschlange, dann
+  `cancelled`. Kein Fehler im Projekt, nichts hochgeladen; **Build 41 existiert noch nicht.** Neustart nur
+  mit Josefs Ja (Läufer `github` erneut oder `mac`).
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
