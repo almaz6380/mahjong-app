@@ -519,7 +519,8 @@ Ablehnungsgründen von Playgama, wiki.playgama.com/playgama/game-requirements, g
 normale App (sie helfen auch den Store-Apps); erst danach wird wieder ein Portal versucht. Ein Umbau NUR für
 Portale (echtes Querformat) ist vorerst nicht beauftragt.
 
-**Stand der drei Punkte (Branch `claude/mahjong-qualitaet`, 02.12.2026 — noch nicht auf `main`, nicht in den Stores):**
+**Stand der drei Punkte — seit 02.12.2026 auf `main`, also im Web live (Josefs Ja). NICHT in den Stores: Die
+Apps tragen weiter den alten Stand (Pieptöne, Emojis), bis ein neuer Build hochgeladen ist.**
 - ✅ **Einführung:** In Level 1 werden, solange noch kein Level gewonnen ist, die ersten beiden Paare markiert
   (GameScreen: `tutSchritt`/`tutPaar`, Texte `intro.1–3` in allen sieben Sprachen). Die Zeile sitzt ZWISCHEN
   Kopfzeile und Brett, damit sie keine Steine verdeckt. Tipp-Steine werden zusätzlich hell eingefärbt.
