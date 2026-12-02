@@ -1368,6 +1368,11 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **02.12.2026 — v1.10.0 (Android vc35 / iOS Build 41): freiwillige Videos an vier Stellen** (Abschnitt
+  „Münz-Ökonomie“ → „Freiwillige Videos seit 1.10“; Josefs „Ja mach fertig“). Münzpreise unverändert.
+  Web + github.io + Android sofort. **iOS: 1.9 (Build 40) wird übersprungen** — eingereicht wird nach der
+  1.8-Freigabe direkt 1.10.0/Build 41 mit `store/whatsnew-1.10.0-ios.json` (enthält 1.9 + 1.10);
+  Android-Hinweise `store/whatsnew-1.10.0.json` (nur 1.10).
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
