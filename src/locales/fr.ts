@@ -6,6 +6,9 @@ import type { LocalePack } from '../i18n';
 const pack: LocalePack = {
  "ui": {
   "common.ok": "OK",
+  "intro.1": "Choisis les deux tuiles en surbrillance : les tuiles identiques disparaissent par paire.",
+  "intro.2": "Bien ! Seules les tuiles libres s’enlèvent : rien dessus, et le côté gauche ou droit dégagé.",
+  "intro.3": "À toi : trouve les paires. Bloqué ? « Indice » et « Mélanger » sont là pour ça.",
   "common.cancel": "Annuler",
   "common.next": "Continuer",
   "common.toMenu": "Retour au menu",

@@ -217,7 +217,7 @@ console.log('\n— A: neuer Spieler, Anzeigen an —')
   check(log.includes('loadingStart') && log.includes('loadingStop'), 'Laden gemeldet (loadingStart/Stop)')
   check(!!(await s.page.$('.board .tile')) && !(await s.page.$('.home')), 'neuer Spieler landet direkt im Spiel (0 Klicks)')
   await sleep(1300)
-  check(await sichtbar(s.page, /Click two matching free tiles/), 'ein Satz erklärt, was zu tun ist')
+  check(await sichtbar(s.page, /Select the two highlighted tiles/), 'die Einführung erklärt den ersten Zug')
   log = await s.log()
   check(anzahl(log, 'gameplayStart') === 1, 'gameplayStart beim Spielbeginn')
 

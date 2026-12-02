@@ -103,6 +103,11 @@ const D: Record<string, Entry> = {
   'game.new': { de: 'Neu', en: 'New' },
   'game.undo': { de: 'Zurück', en: 'Undo' },
   'game.hint': { de: 'Tipp', en: 'Hint' },
+  // Einführung im ersten Level (GameScreen, nur solange noch kein Level gewonnen ist).
+  // Bewusst „wähle" statt „tippe/klicke": derselbe Text läuft am Handy und am Rechner.
+  'intro.1': { de: 'Wähle die beiden markierten Steine – gleiche Steine verschwinden als Paar.', en: 'Select the two highlighted tiles – matching tiles disappear as a pair.' },
+  'intro.2': { de: 'Gut! Abräumen kannst du nur freie Steine: Nichts liegt darauf, und links oder rechts ist Platz.', en: 'Nice! You can only remove free tiles: nothing on top, and the left or right side open.' },
+  'intro.3': { de: 'Jetzt du: Finde die Paare selbst. Wenn du festhängst, helfen „Tipp“ und „Mischen“.', en: 'Your turn: find the pairs yourself. Stuck? “Hint” and “Shuffle” will help.' },
   'game.shuffle': { de: 'Mischen', en: 'Shuffle' },
   'game.noMoves': { de: 'Keine Züge mehr', en: 'No moves left' },
   'game.noMovesText': { de: 'Misch die Steine neu, um weiterzuspielen.', en: 'Shuffle the tiles to keep playing.' },

@@ -6,6 +6,9 @@ import type { LocalePack } from '../i18n';
 const pack: LocalePack = {
  "ui": {
   "common.ok": "OK",
+  "intro.1": "光っている2つの牌を選びましょう。同じ牌はペアで消えます。",
+  "intro.2": "いいですね！消せるのは空いている牌だけ。上に何もなく、左右どちらかが空いている牌です。",
+  "intro.3": "次は自分でペアを探しましょう。困ったら「ヒント」と「シャッフル」が使えます。",
   "common.cancel": "キャンセル",
   "common.next": "次へ",
   "common.toMenu": "メニューへ",

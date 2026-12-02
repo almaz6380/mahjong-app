@@ -6,6 +6,9 @@ import type { LocalePack } from '../i18n';
 const pack: LocalePack = {
  "ui": {
   "common.ok": "OK",
+  "intro.1": "Escolha as duas peças destacadas – peças iguais somem em par.",
+  "intro.2": "Boa! Só dá para remover peças livres: nada em cima e o lado esquerdo ou direito aberto.",
+  "intro.3": "Sua vez: encontre os pares. Travou? “Dica” e “Embaralhar” ajudam.",
   "common.cancel": "Cancelar",
   "common.next": "Continuar",
   "common.toMenu": "Voltar ao menu",

@@ -738,6 +738,13 @@ body {
   border-radius: 9px;
   animation: hintpulse 0.7s ease-in-out infinite alternate;
 }
+/* Tipp-Stein zusätzlich hell einfärben: Der Rahmen allein verschwindet halb
+   hinter den Nachbarsteinen (sie liegen in der Z-Ordnung darüber) und war in
+   der Einführung kaum zu sehen. Wie bei der Auswahl ein reiner Malvorgang
+   (`fill` auf `.sel-tint`), also ohne das iOS-Ruckeln eines Filters. */
+.tile.solid.hint .tileface .sel-tint {
+  fill: rgba(86, 200, 255, 0.34);
+}
 .tile.blocked {
   /* Dezent statt Grauschleier: Tiefe kommt jetzt aus Kanten + Schatten. */
   filter: brightness(0.93) saturate(0.96);
@@ -794,6 +801,40 @@ body {
   from { outline-color: rgba(86, 200, 255, 0.35); }
   to { outline-color: rgba(86, 200, 255, 1); }
 }
+
+/* ---------- Einführung im ersten Level (GameScreen) ----------
+   Eine Zeile ZWISCHEN Kopfzeile und Brett, kein Schwebekasten: Über dem Brett
+   würde er genau die Steine verdecken, die er erklärt. Die feste Mindesthöhe
+   hält das Brett über alle drei Sätze gleich groß; es wächst erst, wenn die
+   Zeile am Ende verschwindet. */
+.tut-zeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 12px 6px;
+  min-height: 76px; /* drei Zeilen auf schmalen Handys — sonst springt das Brett zwischen den Sätzen */
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(10, 26, 20, 0.86);
+  border: 1px solid rgba(230, 183, 74, 0.5);
+  color: #f4ecd8;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.tut-nr {
+  flex: none;
+  min-width: 34px;
+  padding: 3px 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #c9962a, #9a6f1c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.tut-text { animation: fadein 0.3s ease; }
 
 /* ---------- Controls ---------- */
 .controls {

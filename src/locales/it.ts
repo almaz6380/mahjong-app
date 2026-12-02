@@ -6,6 +6,9 @@ import type { LocalePack } from '../i18n';
 const pack: LocalePack = {
  "ui": {
   "common.ok": "OK",
+  "intro.1": "Scegli le due tessere evidenziate: le tessere uguali spariscono in coppia.",
+  "intro.2": "Bene! Puoi togliere solo le tessere libere: niente sopra e il lato sinistro o destro aperto.",
+  "intro.3": "Tocca a te: trova le coppie. Bloccato? «Indizio» e «Mescola» ti aiutano.",
   "common.cancel": "Annulla",
   "common.next": "Continua",
   "common.toMenu": "Al menu",

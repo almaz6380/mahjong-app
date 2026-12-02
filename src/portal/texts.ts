@@ -58,15 +58,6 @@ const T: Record<string, Row> = {
     it: 'Questa versione salva i tuoi progressi solo nel browser o nel tuo account CrazyGames. Il gioco non raccoglie dati personali.',
     ja: 'このバージョンは進行状況をブラウザまたはCrazyGamesアカウントにのみ保存します。ゲーム自体は個人データを収集しません。',
   },
-  coach: {
-    de: 'Tippe zwei gleiche freie Steine an, um sie abzuräumen.',
-    en: 'Click two matching free tiles to remove them.',
-    es: 'Pulsa dos fichas libres iguales para quitarlas.',
-    pt: 'Clique em duas peças livres iguais para removê-las.',
-    fr: 'Clique sur deux tuiles libres identiques pour les retirer.',
-    it: 'Clicca due tessere libere uguali per rimuoverle.',
-    ja: '同じ絵柄の空いている牌を2つ選んで消しましょう。',
-  },
 };
 
 export function pt(key: keyof typeof T | string, vars?: Record<string, string | number>): string {

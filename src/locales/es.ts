@@ -6,6 +6,9 @@ import type { LocalePack } from '../i18n';
 const pack: LocalePack = {
  "ui": {
   "common.ok": "OK",
+  "intro.1": "Elige las dos fichas marcadas: las fichas iguales desaparecen en pareja.",
+  "intro.2": "¡Bien! Solo puedes quitar fichas libres: sin nada encima y con el lado izquierdo o derecho despejado.",
+  "intro.3": "Ahora tú: encuentra las parejas. Si te atascas, «Pista» y «Barajar» te ayudan.",
   "common.cancel": "Cancelar",
   "common.next": "Continuar",
   "common.toMenu": "Al menú",
