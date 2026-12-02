@@ -1353,7 +1353,10 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
-- **02.12.2026 — 1.9 gebaut (Zweig `claude/mahjong-1.9`, NICHT auf `main`, nicht in den Stores), Josefs Wahl:**
+- **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
+  Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
+  freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
+  Versionshinweise `store/whatsnew-1.9.0.json`, Screenshots unverändert. Inhalt:
   - **Level wiederholen:** Welten-Übersicht → „Level ›" klappt die 50 Level einer Welt auf (höchstens eine
     Welt offen). Gelöste Level (`n < progress.level`) sind antippbar → Screen `replay` (App.tsx, eigener
     Bildschirm, damit Kampagne und gespeicherter Spielstand unberührt bleiben) → `GameScreen mode="replay"`.
@@ -1371,7 +1374,6 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   - Test: `scripts/e2e-quests-replay.mjs` (28 Prüfungen, wie e2e-level-flow gegen `vite --port 5199`).
     In ~20 Läufen einmal rot, nicht nachzustellen — vermutlich Zeitsteuerung im Test wie bei
     e2e-level-flow; bei Rot erst wiederholen, dann suchen.
-  - Für den Release offen: Versionen (1.9.0 / vc34 / Build 40), `store/whatsnew-1.9.0.json`, Josefs Ja.
 - **02.12.2026 — v1.8.0 (Android vc33 / iOS Build 39): Einführung, gezeichnete Symbole, echte Klänge und
   Musik** (Abschnitt „CrazyGames“ → „Stand der drei Punkte“). Musik in den Apps ab Werk AN (Josef).
   Versionshinweise `store/whatsnew-1.8.0.json`; Screenshots unverändert. Ausgelöst auf Josefs Ja
