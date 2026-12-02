@@ -43,7 +43,9 @@ import { todayStr, BONUS_DAILY_CAP } from './game/progress';
 import { showToast } from './ui/ToastHost';
 import { setSoundEnabled, setHapticsEnabled, setMusicEnabled, setMusicScene, playCoins, playStar } from './audio/sound';
 import { setLanguage, detectLang, t } from './i18n';
-import { setAdsRemoved } from './ads/admob';
+import { setAdsRemoved, requestReward, type RewardOutcome } from './ads/admob';
+import { rewardFailText } from './ui/reward';
+import { VideoIcon } from './ui/VideoIcon';
 import { setupDailyReminder } from './notify';
 import { Capacitor } from '@capacitor/core';
 import { setFactsEnabled } from './ui/FactHost';
@@ -81,6 +83,27 @@ export default function App() {
   const [gamesOpen, setGamesOpen] = useState(false);
   const [showDailyReward, setShowDailyReward] = useState(false);
   const [questsOpen, setQuestsOpen] = useState(false);
+  // Ein belohntes Video läuft gerade (Tagesbelohnung/Tagesaufgabe) — sperrt Doppeltipps.
+  const [videoBusy, setVideoBusy] = useState(false);
+  const mitVideo = async (): Promise<boolean> => {
+    if (videoBusy) return false;
+    setVideoBusy(true);
+    let outcome: RewardOutcome;
+    try {
+      outcome = await requestReward();
+    } finally {
+      setVideoBusy(false);
+    }
+    if (outcome === 'earned') return true;
+    showToast(rewardFailText(outcome));
+    return false;
+  };
+  const dailyDouble = async () => {
+    if (!(await mitVideo())) return;
+    claimDaily(2);
+    playCoins();
+    setShowDailyReward(false);
+  };
   // Level, das gerade wiederholt wird (Screen 'replay', aus der Welten-Übersicht).
   const [replayLevel, setReplayLevel] = useState(1);
   // Code aus einem Einladungslink (…/duell/ABC23) — öffnet direkt das Duell.
@@ -458,7 +481,7 @@ export default function App() {
     return <ThemesScreen progress={progress} purchaseTheme={p.purchaseTheme} selectTheme={p.selectTheme} purchaseSkin={p.purchaseSkin} selectSkin={p.selectSkin} onBack={() => setScreen('menu')} />;
   if (screen === 'achievements') return <AchievementsScreen progress={progress} onBack={() => setScreen('menu')} />;
   if (screen === 'shop')
-    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} addCoins={p.addCoins} onBack={() => setScreen('menu')} />;
+    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} claimShopVideo={p.claimShopVideo} onBack={() => setScreen('menu')} />;
 
   // --- Menü (Spiele-Hub) ---
   const canResume = !!resume && resume.level === progress.level;
@@ -563,8 +586,10 @@ export default function App() {
       {questsOpen && (
         <QuestsSheet
           quests={progress.quests}
-          onClaim={(k) => {
-            const n = p.claimQuest(k);
+          busy={videoBusy}
+          onClaim={async (k, video) => {
+            if (video && !(await mitVideo())) return;
+            const n = p.claimQuest(k, video ? 2 : 1);
             if (n > 0) {
               playCoins();
               showToast(`+${n}`);
@@ -593,6 +618,12 @@ export default function App() {
               }}
             >
               {t('daily.claim')}
+            </button>
+            {/* Seit 1.10: freiwillig per Video verdoppeln. Bleibt das Video aus, bleibt die Karte offen. */}
+            <button className="big-btn ghost solid" disabled={videoBusy} onClick={dailyDouble}>
+              <span className="btn-ico">
+                <VideoIcon /> {videoBusy ? t('game.videoLoading') : t('daily.claimDouble', { n: pendingDaily.coins * 2 })}
+              </span>
             </button>
           </div>
         </div>

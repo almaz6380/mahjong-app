@@ -664,6 +664,21 @@ gewonnene Level wert sein, das Video bleibt immer die kostenlose Alternative.
 | Münzen verdoppeln (Video) | nach jedem Sieg | **1× pro Kalendertag** (`lastDoubleDate`) | GameScreen |
 | Münzpakete | 500/1.500/5.000 | **unverändert** (Josefs Entscheidung) | `PRODUCTS` in `src/store/iap.ts` |
 
+**Freiwillige Videos seit 1.10 (02.12.2026).** Josef wollte zuerst die Balance ändern und hat dann
+entschieden: **„ok wir bleiben doch so“** — alle Preise und Level-Münzen oben bleiben. Statt dessen mehr
+freiwillige Videos (jedes bringt Werbeeinnahmen, keins ist Pflicht):
+
+| Stelle | ohne Video | mit Video | Grenze | wo |
+|---|---|---|---|---|
+| Münzen verdoppeln (Sieg-Karte) | — | ×2 | **3× pro Tag** (vorher 1×; `doublesToday`, `DOUBLES_PER_DAY`) | GameScreen, `doubleAvailable()` |
+| Gratis-Münzen im Shop | — | +50 | 3× pro Tag (`shopVideoCount`) — **jetzt auch in den Store-Apps** | `FreeCoinsRow` in Screens.tsx, `claimShopVideo()` |
+| Tagesbelohnung | Serie 10…50 | ×2 | 1× (gibt es nur einmal am Tag) | App.tsx, `claimDaily(2)` |
+| Tagesaufgabe | 20 | 40 | je Aufgabe einmal; Extra 40 wird nicht verdoppelt | QuestsSheet, `claimQuest(k, 2)` |
+
+Im Web ohne AdMob gilt jedes Video als gesehen (`requestReward` → `earned`, wie schon beim Verdoppeln) —
+die Web-Fassung verschenkt diese Münzen also; bewusst gleich geblieben. Der Shop-Zähler lag früher nur im
+Portal (`portalMerker`/localStorage), jetzt im Fortschritt für alle Fassungen.
+
 Die Münzpakete bleiben bewusst unverändert, ein Paket reicht dadurch für weniger
 Hilfen als vorher. Die Store-Anzeigenamen passen weiter.
 Bestehende Spieler behalten ihren Münzstand — es gibt bewusst keine Migration.
@@ -1353,6 +1368,11 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **02.12.2026 — v1.10.0 (Android vc35 / iOS Build 41): freiwillige Videos an vier Stellen** (Abschnitt
+  „Münz-Ökonomie“ → „Freiwillige Videos seit 1.10“; Josefs „Ja mach fertig“). Münzpreise unverändert.
+  Web + github.io + Android sofort. **iOS: 1.9 (Build 40) wird übersprungen** — eingereicht wird nach der
+  1.8-Freigabe direkt 1.10.0/Build 41 mit `store/whatsnew-1.10.0-ios.json` (enthält 1.9 + 1.10);
+  Android-Hinweise `store/whatsnew-1.10.0.json` (nur 1.10).
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).

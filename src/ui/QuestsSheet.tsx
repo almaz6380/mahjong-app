@@ -1,5 +1,6 @@
 import { Glyph } from './Glyph';
 import { Icon } from './Icon';
+import { VideoIcon } from './VideoIcon';
 import { t } from '../i18n';
 import { QUEST_BONUS, QUEST_COINS, QUEST_DEFS, questDone, questKindsFor, questsFor, type QuestKind, type QuestState } from '../game/quests';
 import { todayStr } from '../game/progress';
@@ -9,11 +10,12 @@ import { todayStr } from '../game/progress';
 
 interface Props {
   quests: QuestState;
-  onClaim: (kind: QuestKind) => void;
+  busy: boolean; // ein Video läuft gerade
+  onClaim: (kind: QuestKind, video: boolean) => void;
   onClose: () => void;
 }
 
-export function QuestsSheet({ quests, onClaim, onClose }: Props) {
+export function QuestsSheet({ quests, busy, onClaim, onClose }: Props) {
   const today = todayStr();
   const q = questsFor(quests, today);
   const kinds = questKindsFor(today);
@@ -43,9 +45,17 @@ export function QuestsSheet({ quests, onClaim, onClose }: Props) {
                 {claimed ? (
                   <span className="quest-ok">✓</span>
                 ) : (
-                  <button className="small-btn gold" disabled={!done} onClick={() => onClaim(k)}>
-                    <span className="btn-ico"><Icon name="coin" size={14} /> {QUEST_COINS}</span>
-                  </button>
+                  <span className="quest-btns">
+                    <button className="small-btn gold" disabled={!done || busy} onClick={() => onClaim(k, false)}>
+                      <span className="btn-ico"><Icon name="coin" size={14} /> {QUEST_COINS}</span>
+                    </button>
+                    {/* Seit 1.10: dieselbe Aufgabe per Video doppelt abholen. */}
+                    {done && (
+                      <button className="small-btn" disabled={busy} onClick={() => onClaim(k, true)} aria-label={t('quests.double', { n: QUEST_COINS * 2 })}>
+                        <span className="btn-ico"><VideoIcon size={14} /> {QUEST_COINS * 2}</span>
+                      </button>
+                    )}
+                  </span>
                 )}
               </div>
             );

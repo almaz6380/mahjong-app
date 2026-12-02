@@ -8,7 +8,7 @@ import { useGame } from '../game/useGame';
 import { starsFor, coinsFor } from '../game/scoring';
 import { modsForLevel, KEINE_MODS } from '../game/modifiers';
 import { getLayout } from '../game/layouts';
-import { BOOSTER_COST, todayStr, type BoosterType, type Progress } from '../game/progress';
+import { BOOSTER_COST, doubleAvailable as canDouble, type BoosterType, type Progress } from '../game/progress';
 import { isPair } from '../game/tiles';
 import { DAILY_REWARD } from '../game/daily';
 import { saveSession, clearSession } from '../game/session';
@@ -266,9 +266,9 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
     }
   }, [game.won, game, api, level, mode]);
 
-  // „Münzen verdoppeln“ gibt es seit 1.2.0 nur einmal pro Kalendertag —
-  // sonst wäre jedes Level ein Video und die Ökonomie wieder ausgehebelt.
-  const doubleAvailable = progress.lastDoubleDate !== todayStr();
+  // „Münzen verdoppeln“: seit 1.2.0 gedeckelt, seit 1.10 dreimal pro Kalendertag
+  // (DOUBLES_PER_DAY) — sonst wäre jedes Level ein Video und die Ökonomie ausgehebelt.
+  const doubleAvailable = canDouble(progress);
 
   const doubleCoins = useCallback(async () => {
     if (!win || win.doubled || adBusy || !doubleAvailable) return;

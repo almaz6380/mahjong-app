@@ -55,7 +55,10 @@ export interface Progress {
   lastFestival: string; // 'YYYY-M-D' des zuletzt eingelösten Fest-Bonus
   blitzReset: boolean; // Bestwert einmalig geleert (Blitz-Brett von 144 auf 52 Steine)
   // v1.2 Münz-Ökonomie
-  lastDoubleDate: string; // 'YYYY-M-D' des letzten „Münzen verdoppeln“-Videos (1×/Tag)
+  lastDoubleDate: string; // 'YYYY-M-D' des letzten „Münzen verdoppeln“-Videos
+  doublesToday: number; // seit 1.10: so oft heute (lastDoubleDate) verdoppelt, höchstens DOUBLES_PER_DAY
+  shopVideoDate: string; // seit 1.10: Tag, für den shopVideoCount zählt
+  shopVideoCount: number; // Gratis-Münzen-Videos im Shop an diesem Tag (höchstens SHOP_VIDEOS_PER_DAY)
   bonusCoinsDate: string; // Tag, für den bonusCoinsToday zählt
   bonusCoinsToday: number; // heute aus Bonus-Spielen verdiente Münzen (Deckel BONUS_DAILY_CAP)
   // v1.7 Welten + Feste
@@ -123,6 +126,9 @@ const DEFAULT: Progress = {
   lastFestival: '',
   blitzReset: true,
   lastDoubleDate: '',
+  doublesToday: 0,
+  shopVideoDate: '',
+  shopVideoCount: 0,
   bonusCoinsDate: '',
   bonusCoinsToday: 0,
   worldChests: [],
@@ -142,6 +148,23 @@ export const BOOSTER_COST: Record<BoosterType, number> = {
 
 /** Gemeinsamer Tagesdeckel für Münzen aus allen Bonus-Spielen. */
 export const BONUS_DAILY_CAP = 100;
+
+// Freiwillige Videos (seit 1.10, Josefs Wahl 02.12.2026 — die Münzpreise selbst
+// bleiben wie seit 1.2.0). Jede Stelle ist pro Tag gedeckelt, damit Videos die
+// Ökonomie nicht aushebeln: Verdoppeln nach einem Sieg, Gratis-Münzen im Shop.
+// Tagesbelohnung und Tagesaufgaben gibt es ohnehin nur einmal am Tag.
+export const DOUBLES_PER_DAY = 3;
+export const SHOP_VIDEOS_PER_DAY = 3;
+export const SHOP_VIDEO_COINS = 50;
+
+/** Darf heute noch nach einem Sieg verdoppelt werden? */
+export function doubleAvailable(p: Progress): boolean {
+  return p.lastDoubleDate !== todayStr() || p.doublesToday < DOUBLES_PER_DAY;
+}
+/** Wie viele Gratis-Münzen-Videos heute im Shop noch gehen. */
+export function shopVideosLeft(p: Progress): number {
+  return SHOP_VIDEOS_PER_DAY - (p.shopVideoDate === todayStr() ? p.shopVideoCount : 0);
+}
 
 /** Tagesbelohnung: 10 Münzen, je Serientag +5, höchstens 50. */
 export function dailyRewardCoins(streak: number): number {
@@ -197,6 +220,8 @@ export function useProgress() {
           // Mitteilungs-Erlaubnis gefragt — die neue Karte darf dort nicht noch
           // einmal erscheinen (auf iOS gaebe es ohnehin keinen zweiten Dialog).
           if (parsed.notifyAsked === undefined) loaded.notifyAsked = true;
+          // Migration 1.10: Wer heute schon (nach altem 1×-Takt) verdoppelt hat, hat 1 von 3 verbraucht.
+          if (parsed.doublesToday === undefined && parsed.lastDoubleDate === todayStr()) loaded.doublesToday = 1;
           // Migration: Zeit-Blitz spielt jetzt auf 52 statt 144 Steinen – alte
           // Bestwerte sind damit nicht mehr vergleichbar, einmalig leeren.
           if (!parsed.blitzReset) {
@@ -238,12 +263,13 @@ export function useProgress() {
     };
   }, []);
 
-  const claimDaily = useCallback(() => {
+  // mult = 2: per Video verdoppelt (seit 1.10).
+  const claimDaily = useCallback((mult = 1) => {
     const s = stateRef.current;
     if (!s || !pendingDaily) return;
     persist({
       ...s,
-      coins: s.coins + pendingDaily.coins,
+      coins: s.coins + pendingDaily.coins * mult,
       lastRewardClaim: todayStr(),
     });
     setPendingDaily(null);
@@ -278,7 +304,22 @@ export function useProgress() {
   const markDoubleUsed = useCallback(() => {
     const s = stateRef.current;
     if (!s) return;
-    persist({ ...s, lastDoubleDate: todayStr() });
+    const today = todayStr();
+    persist({ ...s, lastDoubleDate: today, doublesToday: s.lastDoubleDate === today ? s.doublesToday + 1 : 1 });
+  }, [persist]);
+
+  /** Gratis-Münzen im Shop nach einem Video. Gibt die Münzen zurück (0 = heute keins mehr). */
+  const claimShopVideo = useCallback((): number => {
+    const s = stateRef.current;
+    if (!s || shopVideosLeft(s) <= 0) return 0;
+    const today = todayStr();
+    persist({
+      ...s,
+      coins: s.coins + SHOP_VIDEO_COINS,
+      shopVideoDate: today,
+      shopVideoCount: s.shopVideoDate === today ? s.shopVideoCount + 1 : 1,
+    });
+    return SHOP_VIDEO_COINS;
   }, [persist]);
 
   // Gekaufte Münzen aus der IAP-Warteschlange gutschreiben (auch Käufe, die
@@ -379,7 +420,8 @@ export function useProgress() {
 
   /** Erledigte Aufgabe abholen. Gibt die gutgeschriebenen Münzen zurück (0 = nichts). */
   const claimQuest = useCallback(
-    (kind: QuestKind): number => {
+    // mult = 2: per Video verdoppelt (nur die Aufgabe selbst, nicht das Extra für alle drei).
+    (kind: QuestKind, mult = 1): number => {
       const s = stateRef.current;
       if (!s) return 0;
       const today = todayStr();
@@ -388,13 +430,14 @@ export function useProgress() {
       const claimed = [...q.claimed, kind];
       const alle = questKindsFor(today).every((k) => claimed.includes(k));
       const extra = alle && !q.bonus ? QUEST_BONUS : 0;
+      const gewinn = QUEST_COINS * mult + extra;
       persist({
         ...s,
-        coins: s.coins + QUEST_COINS + extra,
+        coins: s.coins + gewinn,
         quests: { ...q, claimed, bonus: q.bonus || alle },
         stats: { ...s.stats, questDays: s.stats.questDays + (extra ? 1 : 0) },
       });
-      return QUEST_COINS + extra;
+      return gewinn;
     },
     [persist],
   );
@@ -699,6 +742,7 @@ export function useProgress() {
     addCoins,
     addBonusCoins,
     markDoubleUsed,
+    claimShopVideo,
     spendCoins,
     useBooster,
     refillBooster,
