@@ -519,6 +519,17 @@ Ablehnungsgründen von Playgama, wiki.playgama.com/playgama/game-requirements, g
 normale App (sie helfen auch den Store-Apps); erst danach wird wieder ein Portal versucht. Ein Umbau NUR für
 Portale (echtes Querformat) ist vorerst nicht beauftragt.
 
+**Stand der drei Punkte (Branch `claude/mahjong-qualitaet`, 02.12.2026 — noch nicht auf `main`, nicht in den Stores):**
+- ✅ **Einführung:** In Level 1 werden, solange noch kein Level gewonnen ist, die ersten beiden Paare markiert
+  (GameScreen: `tutSchritt`/`tutPaar`, Texte `intro.1–3` in allen sieben Sprachen). Die Zeile sitzt ZWISCHEN
+  Kopfzeile und Brett, damit sie keine Steine verdeckt. Tipp-Steine werden zusätzlich hell eingefärbt.
+  ⚠ `tut.1–4` gab es schon — das ist die Anleitung des 4-Spieler-Tischs, nicht diese Einführung.
+- ✅ **Symbole:** `src/ui/Glyph.tsx` (lucide-react + `tile:<motiv>` für kleine Spielsteine) ersetzt rund 140
+  Emojis. Neue Stellen: nie wieder ein Emoji ins JSX oder in einen Text — `<Glyph name="…" />` nehmen.
+  Kosten: Hauptdatei +30 KB.
+- ⏳ **Ton:** offen. `src/audio/sound.ts` erzeugt weiter alles per Oszillator. Geplant: Klangdateien (ogg/mp3)
+  für die fünf Klänge plus Hintergrundmusik mit Schalter; Erzeugung über fal.ai nur mit Josefs Ja.
+
 Verlauf davor — 01.12.2026: eingereicht, „AWAITING REVIEW". Josef hat es selbst eingereicht (Konto `almaz6380` auf
 developer.crazygames.com → My Games), Game ID **192824**, Build `c6ae4edf-4d2a-40ca-b8a8-e07f2e2ed480`, Stufe
 „Basic". In der Vorschau des Portals lief der Build: „Gameplay Start" erkannt, 3 MB gesamt, 0,4 MB bis zum
