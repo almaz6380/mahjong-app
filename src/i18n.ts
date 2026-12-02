@@ -234,6 +234,7 @@ const D: Record<string, Entry> = {
   'set.title': { de: 'Einstellungen', en: 'Settings' },
   'set.sound': { de: 'Sound', en: 'Sound' },
   'set.vibrate': { de: 'Vibration', en: 'Vibration' },
+  'set.music': { de: 'Musik', en: 'Music' },
   'set.notify': { de: 'Tägliche Erinnerung', en: 'Daily reminder' },
   // Karte nach dem ersten gewonnenen Level — erst dann fragt die App nach der
   // Mitteilungs-Erlaubnis (1.1.2).

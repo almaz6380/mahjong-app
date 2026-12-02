@@ -2,6 +2,7 @@ import { Glyph } from './Glyph';
 import { useMemo } from 'react';
 import { Icon } from './Icon';
 import { showToast } from './ToastHost';
+import { playCoins } from '../audio/sound';
 import { t } from '../i18n';
 import type { Progress } from '../game/progress';
 import { allWorlds, worldChests, worldIndexOf, type ChestInfo } from '../game/worlds';
@@ -30,7 +31,10 @@ export function WorldsScreen({ progress, claimWorldChest, onBack }: Props) {
 
   const open = (c: ChestInfo) => {
     const coins = claimWorldChest(c.id);
-    if (coins > 0) showToast(t('worlds.opened', { n: coins }));
+    if (coins > 0) {
+      playCoins();
+      showToast(t('worlds.opened', { n: coins }));
+    }
   };
 
   return (

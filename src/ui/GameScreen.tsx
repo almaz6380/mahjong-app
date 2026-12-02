@@ -19,7 +19,7 @@ import { showToast } from './ToastHost';
 import { WinCeremony } from './WinCeremony';
 import { Sakura } from './Sakura';
 import { setAmbientLevel } from './SumiE';
-import { playTap, playMatch, playInvalid, playWin, playKoto } from '../audio/sound';
+import { playTap, playMatch, playInvalid, playWin, playKoto, playHint, playShuffle, playCoins } from '../audio/sound';
 import { t } from '../i18n';
 import type { PlacedTile } from '../game/engine';
 import { IS_PORTAL, setGameplay } from '../portal';
@@ -142,9 +142,17 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
   // false = die Aktion hat nichts bewirkt (Mischen ohne lösbare Verteilung).
   const doAction = useCallback(
     (t: BoosterType): boolean => {
-      if (t === 'hint') game.hint();
-      else if (t === 'shuffle') return game.shuffle();
-      else game.undo();
+      if (t === 'hint') {
+        game.hint();
+        playHint();
+      } else if (t === 'shuffle') {
+        const ok = game.shuffle();
+        if (ok) playShuffle();
+        return ok;
+      } else {
+        game.undo();
+        playTap();
+      }
       return true;
     },
     [game],
@@ -249,6 +257,7 @@ export function GameScreen({ mode, level, layoutName, layoutLabel, initial, prog
     }
     if (outcome === 'earned') {
       api.addCoins(win.coins);
+      playCoins();
       api.markDoubleUsed();
       setWin({ ...win, doubled: true });
     } else {

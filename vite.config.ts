@@ -47,7 +47,13 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: portal ? [react(), portalPlugin()] : [react()],
     base: './',
-    build: { outDir: portal ? PORTAL_OUT : 'dist' },
+    build: {
+      outDir: portal ? PORTAL_OUT : 'dist',
+      // Klänge immer als echte Dateien ausliefern. Vite würde die zwei kleinsten
+      // (unter 4 KB) sonst als data:-Adresse ins Skript schreiben — Portale
+      // prüfen aber, ob Klangdateien im Paket liegen.
+      assetsInlineLimit: (datei: string) => (datei.endsWith('.mp3') ? false : undefined),
+    },
     server: { host: true },
     // Der Schalter, an dem alles hängt (src/portal/index.ts liest ihn). Im
     // normalen Build ist er leer, der Portal-Code fällt dort komplett weg.

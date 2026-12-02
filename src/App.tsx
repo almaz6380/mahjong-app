@@ -39,7 +39,7 @@ import { makeDailyBoard, dailyLayoutName, dailyDoneToday } from './game/daily';
 import { todayEvent } from './game/events';
 import { todayStr, BONUS_DAILY_CAP } from './game/progress';
 import { showToast } from './ui/ToastHost';
-import { setSoundEnabled, setHapticsEnabled } from './audio/sound';
+import { setSoundEnabled, setHapticsEnabled, setMusicEnabled, setMusicScene, playCoins, playStar } from './audio/sound';
 import { setLanguage, detectLang, t } from './i18n';
 import { setAdsRemoved } from './ads/admob';
 import { setupDailyReminder } from './notify';
@@ -102,6 +102,8 @@ export default function App() {
   // verfeinert das (Sieg-Karte = Pause); hier steht die grobe Linie je Bildschirm.
   useEffect(() => {
     setGameplay(!MENU_SCREENS.has(screen));
+    // Zwei Musikstücke: eines für die Menüs, ein ruhigeres fürs Spielen.
+    setMusicScene(MENU_SCREENS.has(screen) ? 'menue' : 'spiel');
   }, [screen]);
 
   // Portal-Fassung: Wer zum ersten Mal kommt, landet direkt in Level 1 statt
@@ -142,6 +144,9 @@ export default function App() {
     if (progress) setHapticsEnabled(progress.vibrate);
   }, [progress?.vibrate]);
   useEffect(() => {
+    if (progress) setMusicEnabled(progress.musicOn);
+  }, [progress?.musicOn]);
+  useEffect(() => {
     if (progress) setAdsRemoved(progress.removeAds);
   }, [progress?.removeAds]);
   // Die System-Erlaubnis fuer Mitteilungen wird beim Start NUR erfragt, wenn
@@ -162,6 +167,7 @@ export default function App() {
     if (fresh.length) {
       p.unlockAchievements(fresh);
       setAchToast(getAchievement(fresh[0]) ?? null);
+      playStar();
     }
   }, [progress]);
   useEffect(() => {
@@ -304,7 +310,7 @@ export default function App() {
       />
     );
   if (screen === 'settings')
-    return <SettingsScreen progress={progress} setSoundOn={p.setSoundOn} setVibrate={p.setVibrate} setNotify={p.setNotify} setShowFacts={p.setShowFacts} setAiLevel={p.setAiLevel} setLang={p.setLang} resetProgress={p.resetProgress} go={(s) => setScreen(s as Screen)} onBack={() => setScreen('menu')} />;
+    return <SettingsScreen progress={progress} setSoundOn={p.setSoundOn} setVibrate={p.setVibrate} setMusicOn={p.setMusicOn} setNotify={p.setNotify} setShowFacts={p.setShowFacts} setAiLevel={p.setAiLevel} setLang={p.setLang} resetProgress={p.resetProgress} go={(s) => setScreen(s as Screen)} onBack={() => setScreen('menu')} />;
   if (screen === 'stats') return <StatsScreen progress={progress} onBack={() => setScreen('menu')} />;
 
   // Spezialmodi. recordModeBest ist zugleich der Hook fürs Tages-Event:
@@ -512,6 +518,7 @@ export default function App() {
               className="big-btn"
               onClick={() => {
                 claimDaily();
+                playCoins();
                 setShowDailyReward(false);
               }}
             >

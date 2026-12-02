@@ -147,6 +147,7 @@ const pack: LocalePack = {
   "set.title": "設定",
   "set.sound": "サウンド",
   "set.vibrate": "バイブレーション",
+  "set.music": "音楽",
   "set.notify": "毎日のリマインダー",
   "set.facts": "ラウンド間の豆知識カード",
   "fact.cat.culture": "知ってた？",

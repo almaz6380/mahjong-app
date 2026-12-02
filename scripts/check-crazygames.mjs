@@ -49,6 +49,9 @@ const mb = (bytes / 1024 / 1024).toFixed(1)
 // Vorgabe: höchstens 50 MB bis zum Spielstart, 20 MB für die Handy-Startseite, 1500 Dateien.
 check(bytes <= 20 * 1024 * 1024, `Größe ${mb} MB (Grenze 20 MB für die Handy-Startseite)`)
 check(files.length <= 1500, `${files.length} Dateien (Grenze 1500)`)
+// Klänge und Musik müssen als Dateien im Paket liegen (10 Klänge + 2 Musikstücke).
+const klangdateien = files.filter((f) => /\.mp3$/.test(f))
+check(klangdateien.length === 12, `${klangdateien.length} Klangdateien im Paket (erwartet 12)`)
 
 const html = readFileSync(join(DIST, 'index.html'), 'utf8')
 check(html.includes('<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>'), 'SDK des Portals ist eingebunden')
@@ -136,14 +139,38 @@ async function oeffne({ cfg = {}, sdk = 'mock', progress = null, lokal = null, s
     ({ cfg, lokal }) => {
       window.__cgConfig = cfg
       // Töne zählen: Die Stummschaltung des Portals ist nur so von außen messbar.
+      //   __toene  abgespielte Klangdateien (src/audio/sound.ts legt je Klang eine Quelle an)
+      //   __synth  Oszillatoren — die darf es nicht mehr geben (Portale lehnen erzeugte Töne ab)
+      //   __musik  welche Musikstücke gerade wirklich laufen ('menue' / 'spiel')
       window.__toene = 0
+      window.__synth = 0
+      window.__musik = []
       const AC = window.AudioContext || window.webkitAudioContext
       if (AC) {
-        const orig = AC.prototype.createOscillator
-        AC.prototype.createOscillator = function () {
+        const quelle = AC.prototype.createBufferSource
+        AC.prototype.createBufferSource = function () {
           window.__toene++
-          return orig.call(this)
+          return quelle.call(this)
         }
+        const osz = AC.prototype.createOscillator
+        AC.prototype.createOscillator = function () {
+          window.__synth++
+          return osz.call(this)
+        }
+      }
+      const stueck = (el) => (/musik-menue/.test(el.src) ? 'menue' : /musik-spiel/.test(el.src) ? 'spiel' : 'fremd')
+      const weg = (el) => (window.__musik = window.__musik.filter((x) => x !== stueck(el)))
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        const p = play.call(this)
+        // Erst zählen, wenn der Browser wirklich abspielt (ohne Berührung lehnt er ab).
+        Promise.resolve(p).then(() => !this.paused && !window.__musik.includes(stueck(this)) && window.__musik.push(stueck(this)), () => {})
+        return p
+      }
+      const pause = HTMLMediaElement.prototype.pause
+      HTMLMediaElement.prototype.pause = function () {
+        weg(this)
+        return pause.call(this)
       }
       if (lokal && !localStorage.getItem('CapacitorStorage.mahjong.progress.v1'))
         localStorage.setItem('CapacitorStorage.mahjong.progress.v1', JSON.stringify(lokal))
@@ -224,17 +251,38 @@ console.log('\n— A: neuer Spieler, Anzeigen an —')
   // Ton: an → Töne; Portal schaltet stumm → keine; wieder an → Töne.
   const tippe = () => s.page.evaluate(() => document.querySelector('.board .tile.free')?.click())
   const toene = () => s.page.evaluate(() => window.__toene)
+  const musik = () => s.page.evaluate(() => window.__musik.join(','))
   let vorher = await toene()
   await tippe()
-  await sleep(150)
-  check((await toene()) > vorher, 'Ton an: Antippen klingt')
+  await sleep(400) // der erste Klang wird erst entpackt
+  check((await toene()) > vorher, 'Ton an: Antippen klingt (Klangdatei)')
+  // Musik: braucht eine echte Berührung (der Tipp oben war nur ein Skript-Klick).
+  await s.page.mouse.click(4, 4)
+  await sleep(400)
+  check((await musik()) === 'spiel', 'Musik: im Level läuft das Spiel-Stück')
   await s.page.evaluate(() => window.__cgSetMute(true))
   vorher = await toene()
   await tippe()
-  await sleep(150)
+  await sleep(250)
   check((await toene()) === vorher, 'Portal schaltet stumm: kein Ton mehr')
+  check((await musik()) === '', 'Portal schaltet stumm: Musik hält an')
   await s.page.evaluate(() => window.__cgSetMute(false))
   await tippe() // Auswahl wieder aufheben bzw. neu setzen — egal, loese() räumt ab
+  await sleep(250)
+  check((await musik()) === 'spiel', 'Ton wieder an: Musik läuft weiter')
+  // Seite im Hintergrund (anderer Tab): Musik muss schweigen.
+  const verstecken = (h) =>
+    s.page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, h)
+  await verstecken(true)
+  await sleep(150)
+  check((await musik()) === '', 'Seite im Hintergrund: Musik hält an')
+  await verstecken(false)
+  await sleep(250)
+  check((await musik()) === 'spiel', 'Seite wieder vorn: Musik läuft weiter')
+  check((await s.page.evaluate(() => window.__synth)) === 0, 'kein einziger im Code erzeugter Ton (Oszillator)')
 
   check(await loese(s.page), 'Level 1 lässt sich lösen')
   await sleep(1700)
@@ -385,16 +433,24 @@ console.log('\n— F: wiederkehrender Spieler, Sprache —')
   check(await sichtbar(s.page, /Alle Spiele/), 'Sprache kommt vom Portal (de-DE → Deutsch)')
   let log = await s.log()
   check(!log.includes('gameplayStart'), 'Startseite: noch kein gameplayStart')
+  await s.page.mouse.click(4, 4)
+  await sleep(400)
+  check((await s.page.evaluate(() => window.__musik.join(','))) === 'menue', 'Musik: auf der Startseite läuft das Menü-Stück')
+  const klicks = await s.page.evaluate(() => window.__toene)
   await s.page.click('.play-btn')
   await sleep(900)
   log = await s.log()
   check(log.includes('gameplayStart'), 'ein Klick auf „Spielen" → gameplayStart')
+  check((await s.page.evaluate(() => window.__toene)) > klicks, 'Knöpfe klicken hörbar')
+  check((await s.page.evaluate(() => window.__musik.join(','))) === 'spiel', 'Musik: wechselt im Level auf das Spiel-Stück')
   await s.ctx.close()
   const m = await oeffne({ cfg: { muteAudio: true } })
   const vorher = await m.page.evaluate(() => window.__toene)
   await m.page.evaluate(() => document.querySelector('.board .tile.free')?.click())
-  await sleep(150)
+  await m.page.mouse.click(4, 4)
+  await sleep(400)
   check((await m.page.evaluate(() => window.__toene)) === vorher, 'Portal startet stumm: Spiel bleibt stumm')
+  check((await m.page.evaluate(() => window.__musik.join(','))) === '', 'Portal startet stumm: auch keine Musik')
   await m.ctx.close()
 }
 

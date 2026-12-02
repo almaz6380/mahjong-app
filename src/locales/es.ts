@@ -147,6 +147,7 @@ const pack: LocalePack = {
   "set.title": "Ajustes",
   "set.sound": "Sonido",
   "set.vibrate": "Vibración",
+  "set.music": "Música",
   "set.notify": "Recordatorio diario",
   "set.facts": "Tarjetas informativas entre rondas",
   "fact.cat.culture": "¿Sabías que…?",

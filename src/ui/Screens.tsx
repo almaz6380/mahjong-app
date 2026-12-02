@@ -19,6 +19,7 @@ import { rewardFailText } from './reward';
 import { VideoIcon, useRewardFree } from './VideoIcon';
 import { showToast } from './ToastHost';
 import { todayStr } from '../game/progress';
+import { playCoins } from '../audio/sound';
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -48,6 +49,7 @@ export function SettingsScreen({
   progress,
   setSoundOn,
   setVibrate,
+  setMusicOn,
   setNotify,
   setShowFacts,
   setAiLevel,
@@ -59,6 +61,7 @@ export function SettingsScreen({
   progress: Progress;
   setSoundOn: (on: boolean) => void;
   setVibrate: (on: boolean) => void;
+  setMusicOn: (on: boolean) => void;
   setNotify: (on: boolean) => void;
   setShowFacts: (on: boolean) => void;
   setAiLevel: (l: 'easy' | 'normal' | 'hard') => void;
@@ -101,6 +104,17 @@ export function SettingsScreen({
             className={'toggle' + (progress.soundOn ? ' on' : '')}
             onClick={() => setSoundOn(!progress.soundOn)}
             aria-label={t('a11y.sound')}
+          >
+            <span className="knob" />
+          </button>
+        </div>
+        {/* Musik hängt am Sound: ist der aus, ist auch sie still — der Schalter wird dann blass. */}
+        <div className={'row' + (progress.soundOn ? '' : ' row-aus')}>
+          <span>{t('set.music')}</span>
+          <button
+            className={'toggle' + (progress.musicOn ? ' on' : '')}
+            onClick={() => setMusicOn(!progress.musicOn)}
+            aria-label={t('set.music')}
           >
             <span className="knob" />
           </button>
@@ -563,6 +577,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
     }
     if (outcome !== 'earned') return showToast(rewardFailText(outcome));
     addCoins?.(PORTAL_VIDEO_COINS);
+    playCoins();
     const n = used + 1;
     try {
       portalMerker.set(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));

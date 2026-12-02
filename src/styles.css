@@ -1229,6 +1229,8 @@ body {
   flex-direction: column;
   gap: 10px;
 }
+.row-aus > span,
+.row-aus .toggle { opacity: 0.45; }
 .row {
   display: flex;
   align-items: center;
