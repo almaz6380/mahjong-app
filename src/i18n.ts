@@ -619,6 +619,13 @@ const D: Record<string, Entry> = {
   'worlds.meisterSub': { de: 'Endlose Meister-Level ab Level {n}', en: 'Endless master levels from level {n}' },
   'worlds.meisterDone': { de: '{n} geschafft', en: '{n} cleared' },
   'home.world': { de: 'Welt {n} · {name}', en: 'World {n} · {name}' },
+  // 1.10: freiwillige Videos
+  'shop.videoCoins': { de: 'Gratis-Münzen', en: 'Free coins' },
+  'shop.videoBtn': { de: 'Video ansehen', en: 'Watch video' },
+  'shop.videoClaim': { de: 'Abholen', en: 'Claim' },
+  'shop.tomorrow': { de: 'Morgen wieder', en: 'Back tomorrow' },
+  'daily.claimDouble': { de: 'Per Video verdoppeln: {n}', en: 'Double with a video: {n}' },
+  'quests.double': { de: 'Per Video doppelt abholen: {n} Münzen', en: 'Claim double with a video: {n} coins' },
   // 1.9: Tagesaufgaben, Level wiederholen
   'quests.title': { de: 'Tagesaufgaben', en: 'Daily quests' },
   'quests.pairs': { de: 'Finde {n} Paare', en: 'Match {n} pairs' },

@@ -25,21 +25,6 @@ const T: Record<string, Row> = {
     it: 'Disattiva il blocco degli annunci per ottenere questa ricompensa.',
     ja: 'この報酬を受け取るには広告ブロッカーをオフにしてください。',
   },
-  shopCoins: {
-    de: 'Gratis-Münzen', en: 'Free coins', es: 'Monedas gratis', pt: 'Moedas grátis',
-    fr: 'Pièces gratuites', it: 'Monete gratis', ja: '無料コイン',
-  },
-  shopVideo: {
-    de: 'Video ansehen', en: 'Watch video', es: 'Ver vídeo', pt: 'Ver vídeo',
-    fr: 'Voir la vidéo', it: 'Guarda il video', ja: '動画を見る',
-  },
-  shopClaim: {
-    de: 'Abholen', en: 'Claim', es: 'Recoger', pt: 'Pegar', fr: 'Récupérer', it: 'Ritira', ja: '受け取る',
-  },
-  shopTomorrow: {
-    de: 'Morgen wieder', en: 'Back tomorrow', es: 'Vuelve mañana', pt: 'Volte amanhã',
-    fr: 'Reviens demain', it: 'Torna domani', ja: 'また明日',
-  },
   shopInfo: {
     de: 'Münzen bekommst du für jedes gewonnene Level, mit der Tagesbelohnung, in den Truhen der Welten und in den Bonus-Spielen.',
     en: 'You earn coins for every level you win, with the daily reward, from the world chests and in the bonus games.',

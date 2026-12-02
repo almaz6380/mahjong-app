@@ -12,13 +12,13 @@ import { t, LANGS, type Lang } from '../i18n';
 import { appVersionLabel } from '../appVersion';
 import { openExternal } from './external';
 import { WellApps } from './WellApps';
-import { IS_PORTAL, portalData } from '../portal';
+import { IS_PORTAL } from '../portal';
 import { pt } from '../portal/texts';
 import { requestReward, type RewardOutcome } from '../ads/admob';
 import { rewardFailText } from './reward';
 import { VideoIcon, useRewardFree } from './VideoIcon';
 import { showToast } from './ToastHost';
-import { todayStr } from '../game/progress';
+import { shopVideosLeft, SHOP_VIDEO_COINS } from '../game/progress';
 import { playCoins } from '../audio/sound';
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
@@ -533,38 +533,14 @@ export function StatsScreen({ progress, onBack }: { progress: Progress; onBack: 
 // --- Shop der Portal-Fassung -------------------------------------------------
 // Im Portal gibt es keine Käufe (nur auf Einladung und über den Bezahldienst des
 // Portals). Statt Preisen steht hier das, was das Portal ausdrücklich empfiehlt:
-// Münzen gegen ein freiwilliges Video — höchstens PORTAL_VIDEOS_PER_DAY am Tag,
-// danach sagt die Zeile „Morgen wieder" (Vorgabe: nicht zu oft anbieten und das
-// dem Spieler zeigen). Der Zähler liegt bewusst nicht im Fortschritt, damit das
-// Speicherformat der Store-Apps unberührt bleibt.
-const PORTAL_VIDEO_COINS = 50;
-const PORTAL_VIDEOS_PER_DAY = 3;
-const PORTAL_VIDEO_KEY = 'portal.videoCoins';
-
-// Der Zähler liegt wie der Spielstand im Speicher des Portals (sonst lokal).
-const portalMerker = {
-  get: (k: string) => portalData()?.getItem(k) ?? localStorage.getItem(k),
-  set: (k: string, v: string) => {
-    const d = portalData();
-    if (d) d.setItem(k, v);
-    else localStorage.setItem(k, v);
-  },
-};
-
-function portalVideosToday(): number {
-  try {
-    const v = JSON.parse(portalMerker.get(PORTAL_VIDEO_KEY) || 'null');
-    return v && v.d === todayStr() ? Number(v.n) || 0 : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoins?: (n: number) => void; onBack: () => void }) {
-  const [used, setUsed] = useState(portalVideosToday);
+// Gratis-Münzen gegen ein freiwilliges Video (seit 1.10 auch in den Store-Apps,
+// vorher nur im Portal). Höchstens SHOP_VIDEOS_PER_DAY am Tag, danach sagt die
+// Zeile „Morgen wieder" (nicht zu oft anbieten und das dem Spieler zeigen).
+// Zähler und Gutschrift: claimShopVideo() im Fortschritt.
+function FreeCoinsRow({ progress, claimShopVideo }: { progress: Progress; claimShopVideo: () => number }) {
   const [busy, setBusy] = useState(false);
   const free = useRewardFree();
-  const left = PORTAL_VIDEOS_PER_DAY - used;
+  const left = shopVideosLeft(progress);
 
   const claim = async () => {
     if (busy || left <= 0) return;
@@ -576,18 +552,28 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
       setBusy(false);
     }
     if (outcome !== 'earned') return showToast(rewardFailText(outcome));
-    addCoins?.(PORTAL_VIDEO_COINS);
-    playCoins();
-    const n = used + 1;
-    try {
-      portalMerker.set(PORTAL_VIDEO_KEY, JSON.stringify({ d: todayStr(), n }));
-    } catch {
-      /* privater Modus – dann gilt der Zähler nur für diese Sitzung */
+    const n = claimShopVideo();
+    if (n > 0) {
+      playCoins();
+      showToast(`+${n}`);
     }
-    setUsed(n);
-    showToast(`+${PORTAL_VIDEO_COINS}`);
   };
 
+  return (
+    <div className="row">
+      <span className="row-ico"><Icon name="coin" /> {t('shop.videoCoins')} · +{SHOP_VIDEO_COINS}</span>
+      {left > 0 ? (
+        <button className="small-btn gold" onClick={claim} disabled={busy}>
+          <span className="btn-ico"><VideoIcon size={16} /> {free ? t('shop.videoClaim') : t('shop.videoBtn')} ({left})</span>
+        </button>
+      ) : (
+        <span className="tag">{t('shop.tomorrow')}</span>
+      )}
+    </div>
+  );
+}
+
+function PortalShop({ progress, claimShopVideo, onBack }: { progress: Progress; claimShopVideo: () => number; onBack: () => void }) {
   return (
     <div className="app screen">
       <ScreenHeader title={t('shop.title')} onBack={onBack} />
@@ -595,16 +581,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
         <div className="menu-stats" style={{ justifyContent: 'center' }}>
           <span><Icon name="coin" /> {progress.coins}</span>
         </div>
-        <div className="row">
-          <span className="row-ico"><Icon name="coin" /> {pt('shopCoins')} · +{PORTAL_VIDEO_COINS}</span>
-          {left > 0 ? (
-            <button className="small-btn gold" onClick={claim} disabled={busy}>
-              <span className="btn-ico"><VideoIcon size={16} /> {free ? pt('shopClaim') : pt('shopVideo')} ({left})</span>
-            </button>
-          ) : (
-            <span className="tag">{pt('shopTomorrow')}</span>
-          )}
-        </div>
+        <FreeCoinsRow progress={progress} claimShopVideo={claimShopVideo} />
         <p className="credit">{pt('shopInfo')}</p>
       </div>
     </div>
@@ -615,7 +592,7 @@ function PortalShop({ progress, addCoins, onBack }: { progress: Progress; addCoi
 export function ShopScreen(props: {
   progress: Progress;
   setRemoveAds: () => void;
-  addCoins?: (n: number) => void;
+  claimShopVideo: () => number;
   onBack: () => void;
 }) {
   // IS_PORTAL steht zur Bauzeit fest — die Verzweigung ist kein Hook-Verstoß.
@@ -625,10 +602,12 @@ export function ShopScreen(props: {
 function StoreShop({
   progress,
   setRemoveAds,
+  claimShopVideo,
   onBack,
 }: {
   progress: Progress;
   setRemoveAds: () => void;
+  claimShopVideo: () => number;
   onBack: () => void;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
@@ -656,6 +635,7 @@ function StoreShop({
         <div className="menu-stats" style={{ justifyContent: 'center' }}>
           <span><Icon name="coin" /> {progress.coins}</span>
         </div>
+        <FreeCoinsRow progress={progress} claimShopVideo={claimShopVideo} />
         {PRODUCTS.map((p) => {
           const already = p.removesAds && progress.removeAds;
           return (
