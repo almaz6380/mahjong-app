@@ -1356,7 +1356,10 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
 - **02.12.2026 — v1.8.0 (Android vc33 / iOS Build 39): Einführung, gezeichnete Symbole, echte Klänge und
   Musik** (Abschnitt „CrazyGames“ → „Stand der drei Punkte“). Musik in den Apps ab Werk AN (Josef).
   Versionshinweise `store/whatsnew-1.8.0.json`; Screenshots unverändert. Ausgelöst auf Josefs Ja
-  („ok dann mach den app build“): Android Produktion an alle, iOS hochladen + einreichen.
+  („ok dann mach den app build“). **Android vc33 in Produktion an alle** (`android-release` 46914153190,
+  Edit `13919585993359842314`). **iOS Build 39 hochgeladen** (`ios-release` 46914158477, 1 Warnung) und
+  **als 1.8.0 eingereicht** (`asc-submit` 46918338531, reviewSubmission `0cc6aaef-9221-45b1-b378-2b5054880034`).
+  Web (Cloudflare) und github.io-Kopie tragen dasselbe Bundle `index-DanF16vE.js`.
   Nächstes Update 1.9 laut Josef: **Level wiederholen** + **Tagesaufgaben** (noch nicht gebaut).
   **⚠ 1.7.0 ist bei Apple `READY_FOR_SALE`** (asc-submit `nur_status` 27.11.).
 - **24.11.2026 — v1.7.0 AUSGELIEFERT (Android vc32 / iOS Build 38).** Vorher `main` (ab21b6e „Mehr von
