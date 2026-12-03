@@ -83,3 +83,8 @@ ACHIEVEMENTS.push(
   { id: 'quests_1', label: 'ach.quests_1', desc: 'ach.quests_1.d', icon: 'scroll', check: (p) => (p.stats.questDays ?? 0) >= 1 },
   { id: 'quests_30', label: 'ach.quests_30', desc: 'ach.quests_30.d', icon: 'target', check: (p) => (p.stats.questDays ?? 0) >= 30 },
 );
+
+// Seit 1.11: die Alle-Sterne-Truhe einer Welt.
+ACHIEVEMENTS.push(
+  { id: 'chest_all', label: 'ach.chest_all', desc: 'ach.chest_all.d', icon: 'sparkles', check: (p) => p.worldChests.some((id) => id.endsWith('.all')) },
+);

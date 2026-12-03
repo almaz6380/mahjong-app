@@ -4,12 +4,14 @@ import { LEVEL_ORDER } from './levelOrder';
 // gegliedert — reine Darstellung und Belohnung. Brett-Erzeugung, levelOrder und
 // damit DUEL_PROTOCOL bleiben unberührt; eine Welt ist nur ein Levelbereich.
 //
-// Je Welt drei Sterne-Truhen, jede genau EINMAL (Stand in progress.worldChests):
+// Je Welt vier Sterne-Truhen, jede genau EINMAL (Stand in progress.worldChests):
 //   half  – die Hälfte der möglichen Sterne
 //   clear – alle Level der Welt geschafft (Weltende)
 //   most  – 80 % der möglichen Sterne
-// Bewusst nicht „alle Sterne“: Gelöste Level lassen sich nicht wiederholen, ein
-// verpasster dritter Stern wäre damit für immer verloren — die Truhe auch.
+//   all   – alle Sterne der Welt (seit 1.11)
+// „Alle Sterne“ gab es bis 1.10 bewusst nicht: Gelöste Level ließen sich nicht
+// wiederholen, ein verpasster dritter Stern wäre für immer verloren gewesen. Seit
+// 1.9 lässt sich jedes gelöste Level in der Welten-Übersicht wiederholen.
 //
 // Altstände: Es gibt keine Sonder-Migration. Eine Truhe, deren Bedingung beim
 // ersten Start schon erfüllt ist, steht einfach zum Öffnen bereit.
@@ -26,8 +28,8 @@ export const WORLD_IDS = [
   'tiger', 'wolken', 'gold', 'kaiser', 'himmel',
 ] as const;
 
-export type ChestTier = 'half' | 'clear' | 'most';
-export const CHEST_COINS: Record<ChestTier, number> = { half: 50, clear: 75, most: 100 };
+export type ChestTier = 'half' | 'clear' | 'most' | 'all';
+export const CHEST_COINS: Record<ChestTier, number> = { half: 50, clear: 75, most: 100, all: 200 };
 
 export interface WorldInfo {
   index: number; // 0-basiert
@@ -95,7 +97,12 @@ export function worldChests(w: WorldInfo, claimed: string[]): ChestInfo[] {
     const id = chestId(w.index, tier);
     return { id, tier, coins: CHEST_COINS[tier], need, reached, claimed: claimed.includes(id) };
   };
-  return [mk('half', half, w.stars >= half), mk('clear', w.levels, w.complete), mk('most', most, w.stars >= most)];
+  return [
+    mk('half', half, w.stars >= half),
+    mk('clear', w.levels, w.complete),
+    mk('most', most, w.stars >= most),
+    mk('all', w.maxStars, w.stars >= w.maxStars),
+  ];
 }
 
 /** Anzahl Truhen, die gerade geöffnet werden könnten (für den Punkt auf der Startseite). */
@@ -109,7 +116,7 @@ export function openableChests(bestStars: Record<number, number>, currentLevel: 
 
 /** Ob eine Truhen-ID (z. B. aus einem Klick) wirklich erreicht ist — Schutz in claimWorldChest. */
 export function chestReached(id: string, bestStars: Record<number, number>): ChestInfo | null {
-  const m = /^w(\d+)\.(half|clear|most)$/.exec(id);
+  const m = /^w(\d+)\.(half|clear|most|all)$/.exec(id);
   if (!m) return null;
   const index = Number(m[1]) - 1;
   if (index < 0 || index >= WORLD_COUNT) return null;

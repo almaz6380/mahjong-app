@@ -474,6 +474,9 @@ const pack: LocalePack = {
   "worlds.chest.stars": "星{n}個",
   "worlds.chest.clear": "ワールドクリア",
   "worlds.opened": "宝箱を開けた！ +{n}コイン",
+  "worlds.chest.all": "すべての星",
+  "ach.chest_all": "星のコレクター",
+  "ach.chest_all.d": "すべての星の宝箱を開けた",
   "shop.videoCoins": "無料コイン",
   "shop.videoBtn": "動画を見る",
   "shop.videoClaim": "受け取る",
@@ -596,7 +599,7 @@ const pack: LocalePack = {
  ],
  "notify": {
   "title": "Mahjong Royale",
-  "body": "デイリーチャレンジが待っています！🀄"
+  "body": "デイリーミッションとデイリーチャレンジが待っています。今日は最大100コイン！🀄"
  }
 };
 
