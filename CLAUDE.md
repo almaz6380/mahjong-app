@@ -1371,6 +1371,14 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
 - **03.12.2026 — v1.12.0 (Android vc37 / iOS Build 43): Spielstand-Code** (Josefs „ja, 1.12 raus“).
   Web + github.io + Android sofort. **iOS: 1.11 (Build 42) wird übersprungen** — nach der 1.10-Freigabe
   wird direkt 1.12.0/43 mit `store/whatsnew-1.12.0-ios.json` (1.11 + 1.12) eingereicht.
+  **Ausgeliefert:** Android vc37 an alle (`android-release` 47090007069, Edit `00763182976588011318`),
+  iOS Build 43 hochgeladen (`ios-release` 47090012520), Web + github.io auf `index-CB9b-7cz.js`. Live-Probe
+  `GET /api/save/ABCDEFGHJ` → 404 `notfound` (SaveSlot mit deployt). `mahjong/datenschutz.html` im Repo
+  `almaz6380.github.io` um 6d ergänzt. iOS-Einreichung per Check-in `trig_01MqtV4awPYgAFQ8PiPQH1E9`.
+  ⚠ Offen bei Josef: App-Datenschutz (ASC) und Datensicherheit (Play) von Hand anpassen.
+  ⚠ Nebenbefund: `almaz6380.github.io/mahjong/datenschutz.html` beschreibt unter „Reichweitenmessung“ noch
+  Vercel Web Analytics (mahjong-app-plum.vercel.app); `public/privacy.html` ist auf Cloudflare. Nicht
+  angeglichen — Josef gefragt.
   Spielstand auf ein anderes Gerät bringen, ohne Konto.
   - **Ablauf:** Einstellungen → „Spielstand-Code“ → *Sichern* lädt den Stand hoch und zeigt einen Code
     `ABC-DEF-GHJ` (9 Zeichen, Alphabet des Duell-Codes). Erneutes Sichern erneuert DENSELBEN Code (Token
