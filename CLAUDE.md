@@ -1368,8 +1368,10 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
-- **03.12.2026 — 1.12 gebaut: Spielstand-Code (Zweig `claude/mahjong-1.12`, NICHT auf `main`, nicht in den
-  Stores; Josefs „Spielstand-Code bauen“).** Spielstand auf ein anderes Gerät bringen, ohne Konto.
+- **03.12.2026 — v1.12.0 (Android vc37 / iOS Build 43): Spielstand-Code** (Josefs „ja, 1.12 raus“).
+  Web + github.io + Android sofort. **iOS: 1.11 (Build 42) wird übersprungen** — nach der 1.10-Freigabe
+  wird direkt 1.12.0/43 mit `store/whatsnew-1.12.0-ios.json` (1.11 + 1.12) eingereicht.
+  Spielstand auf ein anderes Gerät bringen, ohne Konto.
   - **Ablauf:** Einstellungen → „Spielstand-Code“ → *Sichern* lädt den Stand hoch und zeigt einen Code
     `ABC-DEF-GHJ` (9 Zeichen, Alphabet des Duell-Codes). Erneutes Sichern erneuert DENSELBEN Code (Token
     des Geräts in Preferences `mahjong.saveCode.v1`, nicht im Spielstand). *Laden* → Code → Rückfrage mit
