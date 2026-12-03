@@ -9,15 +9,23 @@
 //
 // Jeder Raum ist ein eigenes Durable Object (DuelRoom), benannt nach dem Code.
 // Die Warteschlange ist ein einziges Durable Object (DuelLobby).
+//
+// Seit 1.12 außerdem der Spielstand-Code (src/save/protocol.ts):
+//   POST /api/save {data}              → {code, token}   neue Sicherung
+//   PUT  /api/save/<CODE> {token,data} → {ok}            dieselbe Sicherung erneuern
+//   GET  /api/save/<CODE>              → {data, saved}   Stand holen (höchstens SAVE_MAX_LOADS-mal)
+// Je Code ein Durable Object (SaveSlot); es löscht sich nach SAVE_TTL_DAYS ohne neue Sicherung.
 
 import { DurableObject } from 'cloudflare:workers';
 import { CODE_ALPHABET, CODE_LEN, normalizeCode, type DuelGame, type ServerMsg } from '../src/duel/protocol';
 import { Room } from './logic/room';
 import type { RoomIO } from './logic/io';
+import { SAVE_ALPHABET, SAVE_LEN, SAVE_MAX_BYTES, SAVE_MAX_LOADS, SAVE_TTL_DAYS, normalizeSaveCode } from '../src/save/protocol';
 
 export interface Env {
   DUEL_ROOM: DurableObjectNamespace<DuelRoom>;
   DUEL_LOBBY: DurableObjectNamespace<DuelLobby>;
+  SAVE_SLOT: DurableObjectNamespace<SaveSlot>;
   ANDROID_CERT_SHA256?: string;
 }
 
@@ -29,7 +37,7 @@ const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
@@ -59,10 +67,70 @@ async function createRoom(env: Env, game: DuelGame): Promise<string> {
   throw new Error('kein freier Code');
 }
 
+// --- Spielstand-Code -------------------------------------------------------
+
+function randomFrom(alphabet: string, len: number): string {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let s = '';
+  for (const b of bytes) s += alphabet[b % alphabet.length];
+  return s;
+}
+
+/** Body lesen, Größe begrenzen, Spielstand grob prüfen. */
+async function readSave(req: Request): Promise<{ body: Record<string, unknown> } | { error: Response }> {
+  const text = await req.text();
+  if (text.length > SAVE_MAX_BYTES + 512) return { error: json({ error: 'big' }, 413) };
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return { error: json({ error: 'bad' }, 400) };
+  }
+  const data = (body as { data?: unknown })?.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data) || typeof (data as { level?: unknown }).level !== 'number')
+    return { error: json({ error: 'bad' }, 400) };
+  return { body: body as Record<string, unknown> };
+}
+
+async function handleSave(req: Request, env: Env, path: string): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (path === '/api/save' && req.method === 'POST') {
+    const r = await readSave(req);
+    if ('error' in r) return r.error;
+    const data = JSON.stringify(r.body.data);
+    const token = randomFrom('0123456789abcdef', 32);
+    for (let i = 0; i < 6; i++) {
+      const code = randomFrom(SAVE_ALPHABET, SAVE_LEN);
+      if (await env.SAVE_SLOT.get(env.SAVE_SLOT.idFromName(code)).create(data, token)) return json({ code, token });
+    }
+    return json({ error: 'busy' }, 503);
+  }
+  const m = path.match(/^\/api\/save\/([A-Za-z0-9-]+)$/);
+  const code = m ? normalizeSaveCode(m[1]) : null;
+  if (!code) return json({ error: 'notfound' }, 404);
+  const slot = env.SAVE_SLOT.get(env.SAVE_SLOT.idFromName(code));
+  if (req.method === 'GET') {
+    const res = await slot.load();
+    if ('error' in res) return json(res, res.error === 'limit' ? 429 : 404);
+    return json({ data: JSON.parse(res.data), saved: res.saved });
+  }
+  if (req.method === 'PUT') {
+    const r = await readSave(req);
+    if ('error' in r) return r.error;
+    const res = await slot.update(String(r.body.token ?? ''), JSON.stringify(r.body.data));
+    if (res === 'ok') return json({ ok: true, code });
+    return json({ error: res }, res === 'forbidden' ? 403 : 404);
+  }
+  return json({ error: 'bad' }, 405);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
+
+    if (path === '/api/save' || path.startsWith('/api/save/')) return handleSave(req, env, path);
 
     // Einladungslink im Browser: auf die Startseite mit ?duell=CODE. Unter
     // /duell/ fände die App ihre Dateien nicht (relative Pfade, base './').
@@ -322,5 +390,54 @@ export class DuelLobby extends DurableObject<Env> {
     server.addEventListener('close', gone);
     server.addEventListener('error', gone);
     return new Response(null, { status: 101, webSocket: client });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Eine Sicherung je Code. Gespeichert wird der Spielstand als Text, dazu das
+// Token des Geräts, das sie angelegt hat (nur dieses darf sie erneuern), die
+// Zahl der Abrufe und der Zeitpunkt. Ein Alarm löscht alles nach Ablauf.
+
+interface SaveRecord {
+  data: string;
+  token: string;
+  loads: number;
+  saved: number;
+}
+
+const SAVE_TTL_MS = SAVE_TTL_DAYS * 24 * 60 * 60 * 1000;
+
+export class SaveSlot extends DurableObject<Env> {
+  /** Neue Sicherung — false, wenn der Code schon vergeben ist. */
+  async create(data: string, token: string): Promise<boolean> {
+    if (await this.ctx.storage.get<SaveRecord>('save')) return false;
+    await this.write({ data, token, loads: 0, saved: Date.now() });
+    return true;
+  }
+
+  /** Dieselbe Sicherung mit neuem Stand. Abrufzähler beginnt wieder bei 0. */
+  async update(token: string, data: string): Promise<'ok' | 'notfound' | 'forbidden'> {
+    const rec = await this.ctx.storage.get<SaveRecord>('save');
+    if (!rec) return 'notfound';
+    if (!token || token !== rec.token) return 'forbidden';
+    await this.write({ data, token, loads: 0, saved: Date.now() });
+    return 'ok';
+  }
+
+  async load(): Promise<{ data: string; saved: number } | { error: 'notfound' | 'limit' }> {
+    const rec = await this.ctx.storage.get<SaveRecord>('save');
+    if (!rec) return { error: 'notfound' };
+    if (rec.loads >= SAVE_MAX_LOADS) return { error: 'limit' };
+    await this.ctx.storage.put('save', { ...rec, loads: rec.loads + 1 });
+    return { data: rec.data, saved: rec.saved };
+  }
+
+  private async write(rec: SaveRecord): Promise<void> {
+    await this.ctx.storage.put('save', rec);
+    await this.ctx.storage.setAlarm(rec.saved + SAVE_TTL_MS);
+  }
+
+  async alarm(): Promise<void> {
+    await this.ctx.storage.deleteAll();
   }
 }
