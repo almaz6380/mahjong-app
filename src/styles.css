@@ -2576,6 +2576,18 @@ body {
 }
 .replay-result { margin: 0 0 6px; font-weight: 700; color: var(--muted, #a9c4b3); }
 
+/* Seit 1.12: Spielstand-Code in den Einstellungen. */
+.save-row { gap: 10px; }
+.save-sub { font-size: 13.5px; line-height: 1.35; color: var(--muted, #a9c4b3); font-weight: 600; }
+.save-btns { display: flex; gap: 8px; }
+.save-btns .small-btn { flex: 1; }
+.save-last { font-size: 12px; color: var(--muted, #a9c4b3); }
+.save-code {
+  font-size: 30px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent);
+  font-variant-numeric: tabular-nums; margin: 4px 0 6px; user-select: all; -webkit-user-select: all;
+}
+.save-input { max-width: 300px; font-size: 22px; letter-spacing: 0.1em; }
+
 /* Seit 1.9: Tagesaufgaben (Karte über der Startseite). */
 .home-rbtn { position: relative; }
 .quests-card { width: min(380px, 92vw); }

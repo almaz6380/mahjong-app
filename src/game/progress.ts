@@ -511,6 +511,26 @@ export function useProgress() {
     persist({ ...DEFAULT });
   }, [persist]);
 
+  // Spielstand aus einem Spielstand-Code übernehmen (seit 1.12, src/game/cloudSave.ts).
+  // Zusammengeführt wie beim Laden, damit fehlende Felder ihre Vorgabe bekommen.
+  // Was zu DIESEM Gerät gehört, bleibt: der Kauf „Werbung entfernen“ (läuft über
+  // „Käufe wiederherstellen“) und die Mitteilungs-Erlaubnis.
+  const replaceProgress = useCallback(
+    (data: Partial<Progress>) => {
+      const s = stateRef.current;
+      if (!s) return;
+      persist({
+        ...DEFAULT,
+        ...data,
+        stats: { ...DEFAULT.stats, ...(data.stats ?? {}) },
+        removeAds: s.removeAds,
+        notify: s.notify,
+        notifyAsked: s.notifyAsked,
+      });
+    },
+    [persist],
+  );
+
   const setAiLevel = useCallback(
     (lvl: AiLevel) => {
       const s = stateRef.current;
@@ -759,6 +779,7 @@ export function useProgress() {
     claimEvent,
     setAiLevel,
     resetProgress,
+    replaceProgress,
     purchaseTheme,
     selectTheme,
     purchaseSkin,

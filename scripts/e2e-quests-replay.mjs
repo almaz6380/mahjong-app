@@ -75,12 +75,19 @@ const clickPair = (page) =>
     }
     return false;
   });
+// Wahllos Paare zu nehmen führt manchmal in eine Sackgasse. Höchstens zweimal
+// mischen (die Gratis-Mischungen), danach lieber ein neues Brett („Neu“) —
+// sonst kauft der Test Mischungen und verfälscht den Münzstand.
 async function loese(page) {
-  for (let i = 0; i < 300; i++) {
+  let gemischt = 0;
+  for (let i = 0; i < 400; i++) {
     if (await page.$('.overlay .stars')) return true;
     if (!(await clickPair(page))) {
-      if (!(await klick(page, /Misch/))) return false;
-      await sleep(300);
+      await klick(page, /^Abbrechen$/);
+      if (gemischt < 2 && (await klick(page, /Misch/))) gemischt++;
+      else if (await klick(page, /^Neu$/)) gemischt = 0;
+      else return false;
+      await sleep(400);
       continue;
     }
     await sleep(90);

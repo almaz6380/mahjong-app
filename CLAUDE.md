@@ -1368,6 +1368,28 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **03.12.2026 — v1.12.0 (Android vc37 / iOS Build 43): Spielstand-Code** (Josefs „ja, 1.12 raus“).
+  Web + github.io + Android sofort. **iOS: 1.11 (Build 42) wird übersprungen** — nach der 1.10-Freigabe
+  wird direkt 1.12.0/43 mit `store/whatsnew-1.12.0-ios.json` (1.11 + 1.12) eingereicht.
+  Spielstand auf ein anderes Gerät bringen, ohne Konto.
+  - **Ablauf:** Einstellungen → „Spielstand-Code“ → *Sichern* lädt den Stand hoch und zeigt einen Code
+    `ABC-DEF-GHJ` (9 Zeichen, Alphabet des Duell-Codes). Erneutes Sichern erneuert DENSELBEN Code (Token
+    des Geräts in Preferences `mahjong.saveCode.v1`, nicht im Spielstand). *Laden* → Code → Rückfrage mit
+    Level/Münzen → `replaceProgress` (zusammengeführt mit `DEFAULT`). Geht auch iPhone ↔ Android.
+  - **Server:** `worker/index.ts`, Durable Object `SaveSlot` je Code (SQLite-Klasse, Migration `v2`),
+    `POST /api/save`, `PUT /api/save/<CODE>` (nur mit Token), `GET /api/save/<CODE>`. Grenzen in
+    `src/save/protocol.ts`: 64 KB, **5 Abrufe je Sicherung** (sonst wäre ein weitergegebener Code ein
+    Münz-Geschenk für alle), Löschung per Alarm **365 Tage** nach der letzten Sicherung.
+    ⚠ Migrationen in `wrangler.jsonc` nie ändern, nur anhängen.
+  - **Nicht übertragen:** `removeAds` (Kauf → „Käufe wiederherstellen“), `notify`/`notifyAsked`
+    (Erlaubnis gehört zum Gerät). **Nicht im Portal** (dort speichert das Portal; Portal-Prüfung sichert das).
+  - **Test:** `npx wrangler dev --port 8787`, dann `CHROME=… node scripts/e2e-cloudsave.mjs` (13 Prüfungen:
+    zwei getrennte Browser-Geräte + Server-Grenzen). Duell-Tests danach unverändert grün.
+  - **Datenschutz:** `public/privacy.html` Abschnitt 6d (DE+EN), Stand 3.12.2026.
+    ⚠ **Beim Release:** Die Apps verlinken auf `almaz6380.github.io/mahjong/datenschutz.html` (Repo
+    `almaz6380.github.io`) — dort denselben Abschnitt nachziehen. Und von Hand: App Store Connect →
+    App-Datenschutz (Spielinhalte, nicht mit Identität verknüpft, App-Funktionalität) und Play Console →
+    Datensicherheit (In-App-Aktivität, optional, verschlüsselt übertragen, Löschung möglich).
 - **03.12.2026 — v1.11.0 (Android vc36 / iOS Build 42): Alle-Sterne-Truhe + Erinnerungstext** (Josefs „ja, 1.11
   raus“). Web + github.io + Android sofort; iOS nach der 1.10-Freigabe per Check-in mit
   `store/whatsnew-1.11.0-ios.json`. **Android vc36 in Produktion an alle** (`android-release` 47075058681,

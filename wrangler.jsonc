@@ -13,10 +13,16 @@
   "durable_objects": {
     "bindings": [
       { "name": "DUEL_ROOM", "class_name": "DuelRoom" },
-      { "name": "DUEL_LOBBY", "class_name": "DuelLobby" }
+      { "name": "DUEL_LOBBY", "class_name": "DuelLobby" },
+      // Seit 1.12: je Spielstand-Code eine Sicherung (siehe worker/index.ts).
+      { "name": "SAVE_SLOT", "class_name": "SaveSlot" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuelRoom", "DuelLobby"] }],
+  // Migrationen nie ändern oder löschen, nur anhängen — Cloudflare spielt sie der Reihe nach ab.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DuelRoom", "DuelLobby"] },
+    { "tag": "v2", "new_sqlite_classes": ["SaveSlot"] }
+  ],
   "vars": {
     // SHA-256-Fingerabdruck des App-Signaturschlüssels von Google Play (Play Console →
     // Testen und veröffentlichen → App-Integrität → App-Signatur; per API: Workflow

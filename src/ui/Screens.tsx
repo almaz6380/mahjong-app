@@ -20,6 +20,7 @@ import { VideoIcon, useRewardFree } from './VideoIcon';
 import { showToast } from './ToastHost';
 import { shopVideosLeft, SHOP_VIDEO_COINS } from '../game/progress';
 import { playCoins } from '../audio/sound';
+import { SaveCodeSection } from './SaveCode';
 
 export function ScreenHeader({ title, onBack }: { title: string; onBack: () => void }) {
   return (
@@ -55,6 +56,7 @@ export function SettingsScreen({
   setAiLevel,
   setLang,
   resetProgress,
+  replaceProgress,
   go,
   onBack,
 }: {
@@ -67,6 +69,7 @@ export function SettingsScreen({
   setAiLevel: (l: 'easy' | 'normal' | 'hard') => void;
   setLang: (l: Lang | '') => void;
   resetProgress: () => void;
+  replaceProgress: (data: Partial<Progress>) => void;
   go: (screen: string) => void;
   onBack: () => void;
 }) {
@@ -180,6 +183,8 @@ export function SettingsScreen({
             </button>
           </div>
         )}
+        {/* Spielstand-Code (seit 1.12) — im Portal nicht: dort speichert das Portal. */}
+        {!IS_PORTAL && <SaveCodeSection progress={progress} replaceProgress={replaceProgress} />}
         <div className="row">
           <span>{t('set.reset')}</span>
           <button className="small-btn danger" onClick={() => setConfirm(true)}>

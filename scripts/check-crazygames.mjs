@@ -323,6 +323,7 @@ console.log('\n— A: neuer Spieler, Anzeigen an —')
   await s.page.click('.home-rbtn[aria-label="Settings"]')
   await sleep(300)
   check(!(await sichtbar(s.page, /WellApps|Privacy policy|Imprint|Notifications/)), 'Einstellungen: keine Querverweise, keine Links nach draußen, kein Mitteilungs-Schalter')
+  check(!(await sichtbar(s.page, /Save code/)) && !(await s.page.$('.save-row')), 'Einstellungen: kein Spielstand-Code (das Portal speichert selbst)')
   check(await sichtbar(s.page, /collects no personal data/), 'Einstellungen: kurzer Datenschutz-Hinweis')
   const rad = (sel) =>
     s.page.evaluate((sel) => {
