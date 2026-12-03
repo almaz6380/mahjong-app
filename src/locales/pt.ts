@@ -474,6 +474,9 @@ const pack: LocalePack = {
   "worlds.chest.stars": "{n} estrelas",
   "worlds.chest.clear": "Mundo concluído",
   "worlds.opened": "Baú aberto! +{n} moedas",
+  "worlds.chest.all": "Todas as estrelas",
+  "ach.chest_all": "Colecionador de estrelas",
+  "ach.chest_all.d": "Abra um baú de todas as estrelas",
   "shop.videoCoins": "Moedas grátis",
   "shop.videoBtn": "Ver vídeo",
   "shop.videoClaim": "Pegar",
@@ -596,7 +599,7 @@ const pack: LocalePack = {
  ],
  "notify": {
   "title": "Mahjong Royale",
-  "body": "Seu desafio diário está esperando! 🀄"
+  "body": "Suas missões diárias e o desafio diário esperam por você – até 100 moedas hoje! 🀄"
  }
 };
 

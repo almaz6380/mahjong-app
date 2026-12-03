@@ -474,6 +474,9 @@ const pack: LocalePack = {
   "worlds.chest.stars": "{n} étoiles",
   "worlds.chest.clear": "Monde terminé",
   "worlds.opened": "Coffre ouvert ! +{n} pièces",
+  "worlds.chest.all": "Toutes les étoiles",
+  "ach.chest_all": "Collectionneur d’étoiles",
+  "ach.chest_all.d": "Ouvre un coffre « toutes les étoiles »",
   "shop.videoCoins": "Pièces gratuites",
   "shop.videoBtn": "Voir la vidéo",
   "shop.videoClaim": "Récupérer",
@@ -596,7 +599,7 @@ const pack: LocalePack = {
  ],
  "notify": {
   "title": "Mahjong Royale",
-  "body": "Ton défi du jour t’attend ! 🀄"
+  "body": "Tes quêtes du jour et le défi du jour t’attendent – jusqu’à 100 pièces aujourd’hui ! 🀄"
  }
 };
 

@@ -32,9 +32,10 @@ export function factText(f: Fact): string {
 }
 
 // Text der Tages-Erinnerung in einer gegebenen Sprache (Fallback en).
+// Seit 1.11 nennt er auch die Tagesaufgaben (3 × 20 + 40 extra = 100 Münzen).
 export function notifyText(l: Lang): { title: string; body: string } {
-  if (l === 'de') return { title: 'Mahjong Royale', body: 'Deine Tages-Challenge wartet! 🀄' };
-  return EXTRA[l]?.notify ?? { title: 'Mahjong Royale', body: 'Your daily challenge is waiting! 🀄' };
+  if (l === 'de') return { title: 'Mahjong Royale', body: 'Deine Tagesaufgaben und die Tages-Challenge warten – heute bis zu 100 Münzen! 🀄' };
+  return EXTRA[l]?.notify ?? { title: 'Mahjong Royale', body: 'Your daily quests and daily challenge are waiting – up to 100 coins today! 🀄' };
 }
 
 let lang: Lang = 'de';
@@ -619,6 +620,10 @@ const D: Record<string, Entry> = {
   'worlds.meisterSub': { de: 'Endlose Meister-Level ab Level {n}', en: 'Endless master levels from level {n}' },
   'worlds.meisterDone': { de: '{n} geschafft', en: '{n} cleared' },
   'home.world': { de: 'Welt {n} · {name}', en: 'World {n} · {name}' },
+  // 1.11: Alle-Sterne-Truhe
+  'worlds.chest.all': { de: 'Alle Sterne', en: 'All stars' },
+  'ach.chest_all': { de: 'Sternensammler', en: 'Star collector' },
+  'ach.chest_all.d': { de: 'Eine Alle-Sterne-Truhe geöffnet', en: 'Opened an all-stars chest' },
   // 1.10: freiwillige Videos
   'shop.videoCoins': { de: 'Gratis-Münzen', en: 'Free coins' },
   'shop.videoBtn': { de: 'Video ansehen', en: 'Watch video' },

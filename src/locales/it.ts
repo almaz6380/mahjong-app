@@ -474,6 +474,9 @@ const pack: LocalePack = {
   "worlds.chest.stars": "{n} stelle",
   "worlds.chest.clear": "Mondo completato",
   "worlds.opened": "Forziere aperto! +{n} monete",
+  "worlds.chest.all": "Tutte le stelle",
+  "ach.chest_all": "Collezionista di stelle",
+  "ach.chest_all.d": "Apri un forziere di tutte le stelle",
   "shop.videoCoins": "Monete gratis",
   "shop.videoBtn": "Guarda il video",
   "shop.videoClaim": "Ritira",
@@ -596,7 +599,7 @@ const pack: LocalePack = {
  ],
  "notify": {
   "title": "Mahjong Royale",
-  "body": "La tua sfida del giorno ti aspetta! 🀄"
+  "body": "Le missioni giornaliere e la sfida del giorno ti aspettano: oggi fino a 100 monete! 🀄"
  }
 };
 

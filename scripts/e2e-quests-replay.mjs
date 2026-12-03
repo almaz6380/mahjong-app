@@ -4,6 +4,7 @@
 //   B) Level wiederholen: Welten → Level aufklappen → gelöstes Level spielen.
 //   C) Freiwillige Videos (1.10): Aufgabe ×2, Tagesbelohnung ×2, Shop-Münzen 3×/Tag,
 //      Verdoppeln 3×/Tag. Im Browser ohne AdMob gilt jedes Video als gesehen.
+//   D) Alle-Sterne-Truhe (1.11): erst bei allen 150 Sternen einer Welt, +200, einmal.
 //      Kampagnen-Level bleibt, Sterne nur nach oben, Münzen nur für die
 //      Verbesserung, Paare/Level zählen für die Aufgaben.
 // Voraussetzung: `npx vite --port 5199` läuft (vorher einmal aufrufen — der
@@ -238,6 +239,36 @@ console.log('\nC) Freiwillige Videos');
   await sleep(1500);
   check(!/Münzen verdoppeln/.test(await text(p4)), 'nach 3 Verdopplungen am Tag kein weiteres Angebot');
   await p4.close();
+}
+
+// --- D) Alle-Sterne-Truhe (1.11) ---------------------------------------------
+console.log('\nD) Alle-Sterne-Truhe');
+{
+  const welt1 = (sterne) => Object.fromEntries(Array.from({ length: 50 }, (_, i) => [i + 1, sterne(i + 1)]));
+  // 149 Sterne: drei Truhen bereit, die vierte noch nicht.
+  const fast = { ...BASIS, level: 51, totalWins: 50, bestStars: welt1((n) => (n === 50 ? 2 : 3)) };
+  const p1 = await oeffne(fast);
+  await p1.click('.world-chip');
+  await sleep(500);
+  const t1 = await p1.$$eval('.world-card:first-child .world-chest', (b) => b.map((x) => ({ t: x.textContent, ok: !x.disabled })));
+  check(t1.length === 4, `vier Truhen je Welt (${t1.length})`);
+  check(/Alle Sterne/.test(t1[3]?.t ?? '') && !t1[3]?.ok, 'bei 149/150 Sternen ist „Alle Sterne" noch zu');
+  await p1.close();
+
+  // 150 Sterne: vierte Truhe bereit → +200, danach erledigt.
+  const p2 = await oeffne({ ...fast, bestStars: welt1(() => 3), worldChests: ['w1.half', 'w1.clear', 'w1.most'] });
+  check(!!(await p2.$('.world-chip-dot')), 'Startseite zeigt die offene Truhe an');
+  await p2.click('.world-chip');
+  await sleep(500);
+  await p2.evaluate(() => document.querySelectorAll('.world-card:first-child .world-chest')[3]?.click());
+  await sleep(500);
+  const s2 = await lesen(p2);
+  check(s2.coins === 700 && s2.worldChests.includes('w1.all'), `Alle-Sterne-Truhe: +${s2.coins - 500}`);
+  check(s2.achievements.includes('chest_all'), 'Erfolg „Sternensammler" freigeschaltet');
+  await p2.evaluate(() => document.querySelectorAll('.world-card:first-child .world-chest')[3]?.click());
+  await sleep(300);
+  check((await lesen(p2)).coins === s2.coins, 'zweimal öffnen geht nicht');
+  await p2.close();
 }
 
 await browser.close();

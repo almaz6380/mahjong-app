@@ -25,6 +25,7 @@ const CHEST_LABEL: Record<ChestInfo['tier'], string> = {
   half: 'worlds.chest.stars',
   clear: 'worlds.chest.clear',
   most: 'worlds.chest.stars',
+  all: 'worlds.chest.all',
 };
 
 export function WorldsScreen({ progress, claimWorldChest, onReplay, onBack }: Props) {

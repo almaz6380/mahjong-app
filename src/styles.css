@@ -2532,7 +2532,7 @@ body {
 .world-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 800; font-size: 15px; }
 .world-name small { font-weight: 500; font-size: 12px; color: var(--muted, #a9c4b3); }
 .world-stars { font-size: 12px; font-weight: 700; color: #e6b74a; white-space: nowrap; }
-.world-chests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.world-chests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .world-chest {
   display: flex;
   align-items: center;
