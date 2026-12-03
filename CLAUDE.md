@@ -1390,7 +1390,9 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
     Datensicherheit (In-App-Aktivität, optional, verschlüsselt übertragen, Löschung möglich).
 - **03.12.2026 — v1.11.0 (Android vc36 / iOS Build 42): Alle-Sterne-Truhe + Erinnerungstext** (Josefs „ja, 1.11
   raus“). Web + github.io + Android sofort; iOS nach der 1.10-Freigabe per Check-in mit
-  `store/whatsnew-1.11.0-ios.json`. Inhalt:
+  `store/whatsnew-1.11.0-ios.json`. **Android vc36 in Produktion an alle** (`android-release` 47075058681,
+  Edit `14859836035150587770`), **iOS Build 42 hochgeladen** (`ios-release` 47075063141), Web + github.io auf
+  `index-7_pcKTrl.js`. iOS-Einreichung per Check-in `trig_01MqtV4awPYgAFQ8PiPQH1E9` nach der 1.10-Freigabe. Inhalt:
   - **Alle-Sterne-Truhe:** vierte Truhe je Welt (`all` in `worlds.ts`, **200 Münzen**, alle Sterne der
     Welt), möglich weil Level seit 1.9 wiederholt werden können. Truhen jetzt 2×2 (`.world-chests`).
     Erfolg `chest_all` („Sternensammler“). Altstände: keine Migration nötig.
