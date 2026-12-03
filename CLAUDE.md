@@ -1376,9 +1376,9 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   `GET /api/save/ABCDEFGHJ` → 404 `notfound` (SaveSlot mit deployt). `mahjong/datenschutz.html` im Repo
   `almaz6380.github.io` um 6d ergänzt. iOS-Einreichung per Check-in `trig_01MqtV4awPYgAFQ8PiPQH1E9`.
   ⚠ Offen bei Josef: App-Datenschutz (ASC) und Datensicherheit (Play) von Hand anpassen.
-  ⚠ Nebenbefund: `almaz6380.github.io/mahjong/datenschutz.html` beschreibt unter „Reichweitenmessung“ noch
-  Vercel Web Analytics (mahjong-app-plum.vercel.app); `public/privacy.html` ist auf Cloudflare. Nicht
-  angeglichen — Josef gefragt.
+  ✅ `almaz6380.github.io/mahjong/datenschutz.html` beschrieb unter „Reichweitenmessung“ noch Vercel —
+  auf Josefs Ja an `public/privacy.html` angeglichen (Cloudflare, commit 1c310a6 im Repo almaz6380.github.io).
+  Gewollte Unterschiede, die bleiben: relative Links in der Kopfzeile, Absatz „GitHub Pages“, kein Zählskript.
   Spielstand auf ein anderes Gerät bringen, ohne Konto.
   - **Ablauf:** Einstellungen → „Spielstand-Code“ → *Sichern* lädt den Stand hoch und zeigt einen Code
     `ABC-DEF-GHJ` (9 Zeichen, Alphabet des Duell-Codes). Erneutes Sichern erneuert DENSELBEN Code (Token
