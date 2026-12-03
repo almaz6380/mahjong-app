@@ -1379,6 +1379,9 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   `cancelled`. Kein Fehler im Projekt, nichts hochgeladen. Auf Josefs Ja neu gestartet: **`ios-release`
   46971458578 grün, Build 41 hochgeladen** (UPLOAD SUCCEEDED, 1 Warnung). Einreichen nach 1.8-Freigabe
   per Check-in (send_later), version 1.10.0, build 41, notes_file `store/whatsnew-1.10.0-ios.json`.
+  **✅ 03.12.2026: 1.8.0 von Apple freigegeben (`READY_FOR_SALE`); 1.10.0/Build 41 eingereicht**
+  (`asc-submit` 47043609197, reviewSubmission `e2fe9928-bd39-496c-b089-90f4c2dfb729`, Screenshots
+  unverändert). 1.9.0/Build 40 wurde bei Apple nie eingereicht und bleibt liegen.
 - **02.12.2026 — v1.9.0 (Android vc34 / iOS Build 40): Level wiederholen + Tagesaufgaben** (Josefs Wahl,
   Auslieferung auf sein „ja, 1.9 raus“). Web + github.io + Android sofort; **iOS erst einreichen, wenn 1.8.0
   freigegeben ist** (Apple erlaubt nur eine Version in Arbeit; Zurückziehen hätte 1.8 neu anstellen lassen).
