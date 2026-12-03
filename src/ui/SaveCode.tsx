@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Glyph } from './Glyph';
 import { showToast } from './ToastHost';
-import { t } from '../i18n';
+import { t, currentLang } from '../i18n';
 import type { Progress } from '../game/progress';
 import { clearSession } from '../game/session';
 import { laden, letzteSicherung, sichern } from '../game/cloudSave';
@@ -84,7 +84,7 @@ export function SaveCodeSection({ progress, replaceProgress }: Props) {
             {t('save.restore')}
           </button>
         </div>
-        {letzte && <small className="save-last">{t('save.last', { code: letzte.code, date: new Date(letzte.at).toLocaleDateString() })}</small>}
+        {letzte && <small className="save-last">{t('save.last', { code: letzte.code, date: new Date(letzte.at).toLocaleDateString(currentLang()) })}</small>}
       </div>
 
       {ansicht.k === 'code' && (
