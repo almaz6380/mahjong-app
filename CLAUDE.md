@@ -1368,17 +1368,17 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
-- **03.12.2026 — 1.11 gebaut (Zweig `claude/mahjong-1.11`, NICHT auf `main`, nicht in den Stores), Josefs Wahl:**
+- **03.12.2026 — v1.11.0 (Android vc36 / iOS Build 42): Alle-Sterne-Truhe + Erinnerungstext** (Josefs „ja, 1.11
+  raus“). Web + github.io + Android sofort; iOS nach der 1.10-Freigabe per Check-in mit
+  `store/whatsnew-1.11.0-ios.json`. Inhalt:
   - **Alle-Sterne-Truhe:** vierte Truhe je Welt (`all` in `worlds.ts`, **200 Münzen**, alle Sterne der
     Welt), möglich weil Level seit 1.9 wiederholt werden können. Truhen jetzt 2×2 (`.world-chests`).
     Erfolg `chest_all` („Sternensammler“). Altstände: keine Migration nötig.
   - **Erinnerung:** Text der täglichen 19-Uhr-Mitteilung nennt jetzt Tagesaufgaben + Tages-Challenge
     („bis zu 100 Münzen“), 7 Sprachen (`notifyText` / `notify` in den Sprachpaketen). Mechanik unverändert;
     neuer Text gilt nach dem Update ab dem nächsten App-Start.
-  - Test: `e2e-quests-replay` Abschnitt D (6 Prüfungen). Release offen: 1.11.0 / vc36 / Build 42
-    (iOS erst nach der 1.10-Freigabe), whatsnew, Josefs Ja.
-  - **Spielstand sichern:** Josef hat nur gefragt, wie es ginge — empfohlen wurde ein Spielstand-Code
-    über den vorhandenen Cloudflare-Worker (kein Konto). Nicht gebaut, wartet auf seine Entscheidung.
+  - Test: `e2e-quests-replay` Abschnitt D (6 Prüfungen).
+  - **Spielstand-Code:** von Josef bestellt („Spielstand-Code bauen“), wird als 1.12 gebaut.
 - **02.12.2026 — v1.10.0 (Android vc35 / iOS Build 41): freiwillige Videos an vier Stellen** (Abschnitt
   „Münz-Ökonomie“ → „Freiwillige Videos seit 1.10“; Josefs „Ja mach fertig“). Münzpreise unverändert.
   Web + github.io + Android sofort. **iOS: 1.9 (Build 40) wird übersprungen** — eingereicht wird nach der
