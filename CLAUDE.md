@@ -1378,7 +1378,8 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   **✅ 04.12.2026: 1.10.0 von Apple freigegeben (`READY_FOR_SALE`); 1.12.0/Build 43 eingereicht**
   (`asc-submit` 47341801242, reviewSubmission `5c867d26-4be2-4441-bd32-4026bdef3eee`). 1.11/Build 42 nie
   eingereicht. ✅ ASC App-Datenschutz: „Spielszeneninhalte“ ergänzt (Josef, 04.12.; so heißt der Typ bei
-  Apple, nicht „Spielinhalte“). ⚠ Offen bei Josef: Datensicherheit in der Play Console.
+  Apple, nicht „Spielinhalte“). ✅ Play Datensicherheit: „Andere von Nutzern erstellte Inhalte“ – nur
+  „Erhoben“ (nicht „Geteilt“: Cloudflare ist Auftragsverarbeiter), optional, App-Funktionen (Josef, 04.12.).
   ✅ `almaz6380.github.io/mahjong/datenschutz.html` beschrieb unter „Reichweitenmessung“ noch Vercel —
   auf Josefs Ja an `public/privacy.html` angeglichen (Cloudflare, commit 1c310a6 im Repo almaz6380.github.io).
   Gewollte Unterschiede, die bleiben: relative Links in der Kopfzeile, Absatz „GitHub Pages“, kein Zählskript.
