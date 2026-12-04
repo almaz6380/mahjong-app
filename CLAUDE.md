@@ -1375,7 +1375,9 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   iOS Build 43 hochgeladen (`ios-release` 47090012520), Web + github.io auf `index-CB9b-7cz.js`. Live-Probe
   `GET /api/save/ABCDEFGHJ` → 404 `notfound` (SaveSlot mit deployt). `mahjong/datenschutz.html` im Repo
   `almaz6380.github.io` um 6d ergänzt. iOS-Einreichung per Check-in `trig_01MqtV4awPYgAFQ8PiPQH1E9`.
-  ⚠ Offen bei Josef: App-Datenschutz (ASC) und Datensicherheit (Play) von Hand anpassen.
+  **✅ 04.12.2026: 1.10.0 von Apple freigegeben (`READY_FOR_SALE`); 1.12.0/Build 43 eingereicht**
+  (`asc-submit` 47341801242, reviewSubmission `5c867d26-4be2-4441-bd32-4026bdef3eee`). 1.11/Build 42 nie
+  eingereicht. ⚠ Offen bei Josef: App-Datenschutz (ASC) und Datensicherheit (Play) von Hand anpassen.
   ✅ `almaz6380.github.io/mahjong/datenschutz.html` beschrieb unter „Reichweitenmessung“ noch Vercel —
   auf Josefs Ja an `public/privacy.html` angeglichen (Cloudflare, commit 1c310a6 im Repo almaz6380.github.io).
   Gewollte Unterschiede, die bleiben: relative Links in der Kopfzeile, Absatz „GitHub Pages“, kein Zählskript.
