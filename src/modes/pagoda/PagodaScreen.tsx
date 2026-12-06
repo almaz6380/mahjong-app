@@ -47,11 +47,12 @@ interface Props {
   floor: number; // aktuelle (höchste offene) Etage aus progress.pagodaFloor
   addCoins: (n: number) => void;
   spendCoins: (n: number) => boolean;
+  coins: number;
   recordPagoda: (floor: number) => void;
   onExit: () => void;
 }
 
-export function PagodaScreen({ floor, addCoins, spendCoins, recordPagoda, onExit }: Props) {
+export function PagodaScreen({ floor, addCoins, spendCoins, coins, recordPagoda, onExit }: Props) {
   const [playing, setPlaying] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   const [reward, setReward] = useState(0);
@@ -81,6 +82,7 @@ export function PagodaScreen({ floor, addCoins, spendCoins, recordPagoda, onExit
         }
         sub={t(fig.label)}
         spendCoins={spendCoins}
+        coins={coins}
         onWin={() => {
           // Volle Belohnung nur beim ERSTEN Abschluss der Etage (kein Farmen).
           const first = flr >= floor;

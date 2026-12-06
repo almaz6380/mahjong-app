@@ -12,10 +12,11 @@ interface Props {
   fest: Festival;
   claimFestival: (bonus: number, festId?: string) => boolean;
   spendCoins: (n: number) => boolean;
+  coins: number;
   onExit: () => void;
 }
 
-export function FestivalScreen({ fest, claimFestival, spendCoins, onExit }: Props) {
+export function FestivalScreen({ fest, claimFestival, spendCoins, coins, onExit }: Props) {
   const fig = useMemo(() => festivalFigure(fest), [fest]);
   const [round, setRound] = useState(0);
   const [gotBonus, setGotBonus] = useState(false);
@@ -27,6 +28,7 @@ export function FestivalScreen({ fest, claimFestival, spendCoins, onExit }: Prop
       title={t(fest.titleKey)}
       sub={t(fig.label)}
       spendCoins={spendCoins}
+      coins={coins}
       onWin={() => setGotBonus(claimFestival(fest.bonus, fest.id))}
       renderWin={() => (
         <div className="card">

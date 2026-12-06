@@ -6,6 +6,7 @@ import { BOOSTER_COST } from '../game/progress';
 import { playTap, playMatch, playInvalid, playWin, playKoto, playHint, playShuffle } from '../audio/sound';
 import { t } from '../i18n';
 import { maybeShowInterstitialModes } from '../ads/admob';
+import { payOrWatch } from './pay';
 import type { PlacedTile } from '../game/engine';
 
 // Gemeinsame Solitaire-Runde für Zen, Pagoden-Aufstieg und Saison-Feste:
@@ -19,6 +20,7 @@ interface Props {
   right?: ReactNode;
   freeBoosters?: boolean; // true = Tipp/Mischen gratis (Zen)
   spendCoins?: (n: number) => boolean; // nötig, wenn freeBoosters false
+  coins?: number; // aktueller Münzstand — für den Dialog „Münzen oder Video“
   onMatchPair?: (a?: PlacedTile, b?: PlacedTile) => void;
   onWin?: () => void;
   renderWin?: () => ReactNode;
@@ -33,6 +35,7 @@ export function FigureRound({
   right,
   freeBoosters = false,
   spendCoins,
+  coins = 0,
   onMatchPair,
   onWin,
   renderWin,
@@ -78,8 +81,20 @@ export function FigureRound({
     }
   }, [deadlock, game, layoutName]);
 
-  const boost = (kind: 'hint' | 'shuffle') => {
-    if (!freeBoosters && spendCoins && !spendCoins(BOOSTER_COST[kind])) return;
+  // ⚠ Bis 1.7 zogen Pagode und Feste die Münzen hier STUMM ab — ohne Video-Weg,
+  // und ohne genug Münzen passierte beim Tippen einfach nichts (derselbe Fehler,
+  // den Connect bis 1.0.3 hatte). Jetzt derselbe Dialog wie überall: „Münzen
+  // oder Video ansehen“. Zen bleibt gratis (freeBoosters).
+  const boost = async (kind: 'hint' | 'shuffle') => {
+    if (!freeBoosters && spendCoins) {
+      const paid = await payOrWatch({
+        what: t(kind === 'hint' ? 'game.hint' : 'game.shuffle'),
+        cost: BOOSTER_COST[kind],
+        coins,
+        spendCoins,
+      });
+      if (!paid) return;
+    }
     if (kind === 'hint') {
       game.hint();
       playHint();
@@ -109,11 +124,11 @@ export function FigureRound({
       />
 
       <nav className="controls">
-        <button className="booster" onClick={() => boost('hint')}>
+        <button className="booster" onClick={() => void boost('hint')}>
           {t('game.hint')}
           {!freeBoosters && <span className="badge">{BOOSTER_COST.hint}</span>}
         </button>
-        <button className="booster" onClick={() => boost('shuffle')}>
+        <button className="booster" onClick={() => void boost('shuffle')}>
           {t('game.shuffle')}
           {!freeBoosters && <span className="badge">{BOOSTER_COST.shuffle}</span>}
         </button>

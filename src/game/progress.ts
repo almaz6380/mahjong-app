@@ -153,8 +153,8 @@ export const BONUS_DAILY_CAP = 100;
 // bleiben wie seit 1.2.0). Jede Stelle ist pro Tag gedeckelt, damit Videos die
 // Ökonomie nicht aushebeln: Verdoppeln nach einem Sieg, Gratis-Münzen im Shop.
 // Tagesbelohnung und Tagesaufgaben gibt es ohnehin nur einmal am Tag.
-export const DOUBLES_PER_DAY = 3;
-export const SHOP_VIDEOS_PER_DAY = 3;
+export const DOUBLES_PER_DAY = 5;
+export const SHOP_VIDEOS_PER_DAY = 5;
 export const SHOP_VIDEO_COINS = 50;
 
 /** Darf heute noch nach einem Sieg verdoppelt werden? */

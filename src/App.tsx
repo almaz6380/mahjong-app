@@ -407,6 +407,7 @@ export default function App() {
         floor={progress.pagodaFloor}
         addCoins={bonusCoins}
         spendCoins={p.spendCoins}
+        coins={progress.coins}
         recordPagoda={p.recordPagoda}
         onExit={() => setScreen('menu')}
       />
@@ -456,7 +457,7 @@ export default function App() {
       return null;
     }
     return (
-      <FestivalScreen fest={fest} claimFestival={p.claimFestival} spendCoins={p.spendCoins} onExit={() => setScreen('menu')} />
+      <FestivalScreen fest={fest} claimFestival={p.claimFestival} spendCoins={p.spendCoins} coins={progress.coins} onExit={() => setScreen('menu')} />
     );
   }
   if (!IS_PORTAL && screen === 'duel')

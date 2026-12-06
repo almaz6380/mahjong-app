@@ -2,8 +2,8 @@
 //   A) Tagesaufgaben: Karte öffnet, drei Aufgaben, Abholen schreibt Münzen gut
 //      (+ Extra für alle drei), roter Punkt nur bei Abholbarem.
 //   B) Level wiederholen: Welten → Level aufklappen → gelöstes Level spielen.
-//   C) Freiwillige Videos (1.10): Aufgabe ×2, Tagesbelohnung ×2, Shop-Münzen 3×/Tag,
-//      Verdoppeln 3×/Tag. Im Browser ohne AdMob gilt jedes Video als gesehen.
+//   C) Freiwillige Videos (1.10): Aufgabe ×2, Tagesbelohnung ×2, Shop-Münzen 5×/Tag,
+//      Verdoppeln 5×/Tag (bis 1.12: je 3×). Im Browser ohne AdMob gilt jedes Video als gesehen.
 //   D) Alle-Sterne-Truhe (1.11): erst bei allen 150 Sternen einer Welt, +200, einmal.
 //      Kampagnen-Level bleibt, Sterne nur nach oben, Münzen nur für die
 //      Verbesserung, Paare/Level zählen für die Aufgaben.
@@ -214,37 +214,37 @@ console.log('\nC) Freiwillige Videos');
   check(!(await p2.$('.overlay .coins-won')), 'Karte schließt sich danach');
   await p2.close();
 
-  // Gratis-Münzen im Shop: 3× 50, dann „Morgen wieder".
+  // Gratis-Münzen im Shop: 5× 50, dann „Morgen wieder".
   const p3 = await oeffne(BASIS);
   await p3.click('.coin-pill');
   await sleep(500);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     await klick(p3, /Video ansehen/);
     await sleep(400);
   }
-  check((await lesen(p3)).coins === 650, `Shop: 3 Videos → +150 (${(await lesen(p3)).coins - 500})`);
-  check(/Morgen wieder/.test(await text(p3)) && !(await klick(p3, /Video ansehen/)), 'danach „Morgen wieder", kein viertes Video');
+  check((await lesen(p3)).coins === 750, `Shop: 5 Videos → +250 (${(await lesen(p3)).coins - 500})`);
+  check(/Morgen wieder/.test(await text(p3)) && !(await klick(p3, /Video ansehen/)), 'danach „Morgen wieder", kein sechstes Video');
   await p3.close();
 
-  // Verdoppeln: 3× am Tag. Mit 2 verbrauchten gibt es noch eins, danach nicht mehr.
-  const p4 = await oeffne({ ...BASIS, lastDoubleDate: heute(), doublesToday: 2 });
+  // Verdoppeln: 5× am Tag. Mit 4 verbrauchten gibt es noch eins, danach nicht mehr.
+  const p4 = await oeffne({ ...BASIS, lastDoubleDate: heute(), doublesToday: 4 });
   await p4.click('.play-btn');
   await sleep(900);
   await loese(p4);
   await sleep(1500);
-  check(/Münzen verdoppeln/.test(await text(p4)), 'nach 2 von 3 Verdopplungen wird noch einmal angeboten');
+  check(/Münzen verdoppeln/.test(await text(p4)), 'nach 4 von 5 Verdopplungen wird noch einmal angeboten');
   const vor = (await lesen(p4)).coins;
   await klick(p4, /Münzen verdoppeln/);
   await sleep(600);
   const s4 = await lesen(p4);
-  check(s4.doublesToday === 3 && s4.coins > vor, `verdoppelt (${vor} → ${s4.coins}), Zähler 3`);
+  check(s4.doublesToday === 5 && s4.coins > vor, `verdoppelt (${vor} → ${s4.coins}), Zähler 5`);
   await klick(p4, /Nächstes Level|Weiter/);
   await sleep(1200);
   await p4.evaluate(() => document.querySelector('.fact-overlay')?.click());
   await sleep(800);
   await loese(p4);
   await sleep(1500);
-  check(!/Münzen verdoppeln/.test(await text(p4)), 'nach 3 Verdopplungen am Tag kein weiteres Angebot');
+  check(!/Münzen verdoppeln/.test(await text(p4)), 'nach 5 Verdopplungen am Tag kein weiteres Angebot');
   await p4.close();
 }
 

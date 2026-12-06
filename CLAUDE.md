@@ -670,10 +670,14 @@ freiwillige Videos (jedes bringt Werbeeinnahmen, keins ist Pflicht):
 
 | Stelle | ohne Video | mit Video | Grenze | wo |
 |---|---|---|---|---|
-| Münzen verdoppeln (Sieg-Karte) | — | ×2 | **3× pro Tag** (vorher 1×; `doublesToday`, `DOUBLES_PER_DAY`) | GameScreen, `doubleAvailable()` |
-| Gratis-Münzen im Shop | — | +50 | 3× pro Tag (`shopVideoCount`) — **jetzt auch in den Store-Apps** | `FreeCoinsRow` in Screens.tsx, `claimShopVideo()` |
+| Münzen verdoppeln (Sieg-Karte) | — | ×2 | **5× pro Tag** (1.10: 3×, davor 1×; `doublesToday`, `DOUBLES_PER_DAY`) | GameScreen, `doubleAvailable()` |
+| Gratis-Münzen im Shop | — | +50 | **5× pro Tag** (1.10: 3×; `shopVideoCount`) — **jetzt auch in den Store-Apps** | `FreeCoinsRow` in Screens.tsx, `claimShopVideo()` |
 | Tagesbelohnung | Serie 10…50 | ×2 | 1× (gibt es nur einmal am Tag) | App.tsx, `claimDaily(2)` |
 | Tagesaufgabe | 20 | 40 | je Aufgabe einmal; Extra 40 wird nicht verdoppelt | QuestsSheet, `claimQuest(k, 2)` |
+
+**Seit 1.13 auch Pagode und Feste:** Tipp/Mischen in `FigureRound` fragen „Münzen oder Video“
+(`payOrWatch`) statt still abzubuchen — ohne genug Münzen passierte dort vorher beim Tippen nichts.
+Zen bleibt gratis.
 
 Im Web ohne AdMob gilt jedes Video als gesehen (`requestReward` → `earned`, wie schon beim Verdoppeln) —
 die Web-Fassung verschenkt diese Münzen also; bewusst gleich geblieben. Der Shop-Zähler lag früher nur im
