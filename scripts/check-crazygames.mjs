@@ -19,6 +19,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
 
 const ROOT = new URL('../', import.meta.url).pathname
+// Tageslimit der Shop-Videos direkt aus dem Spielcode lesen (Test bleibt aktuell, wenn es sich ändert).
+const SHOP_VIDEOS_PER_DAY = Number(
+  readFileSync(join(ROOT, 'src/game/progress.ts'), 'utf8').match(/SHOP_VIDEOS_PER_DAY = (\d+)/)[1],
+)
 const DIST = join(ROOT, 'dist-crazygames') + '/'
 const MOCK = readFileSync(join(ROOT, 'scripts/crazygames-sdk-mock.js'), 'utf8')
 
@@ -343,11 +347,12 @@ console.log('\n— A: neuer Spieler, Anzeigen an —')
   await knopf(s.page, /Watch video/)
   await sleep(800)
   check((await muenzen()) === davor + 50, 'Shop-Video schreibt 50 Münzen gut')
-  await knopf(s.page, /Watch video/)
-  await sleep(800)
-  await knopf(s.page, /Watch video/)
-  await sleep(800)
-  check(await sichtbar(s.page, /Back tomorrow/), 'nach 3 Videos am Tag: „Morgen wieder"')
+  // Grenze kommt aus dem Spiel (SHOP_VIDEOS_PER_DAY), damit der Test nicht veraltet.
+  for (let i = 1; i < SHOP_VIDEOS_PER_DAY; i++) {
+    await knopf(s.page, /Watch video/)
+    await sleep(800)
+  }
+  check(await sichtbar(s.page, /Back tomorrow/), `nach ${SHOP_VIDEOS_PER_DAY} Videos am Tag: „Morgen wieder"`)
   // Spielstand: muss im Speicher des Portals liegen, nicht im Browser nebenher.
   log = await s.log()
   check(log.includes('data.set:mahjong.progress.v1'), 'Spielstand geht ins Data-Modul des Portals')
