@@ -8,6 +8,8 @@ import { openExternal } from './external';
 // Die Liste wird in allen sieben Apps identisch gepflegt; hier fehlt nur der
 // eigene Eintrag (id `mahjong`). Neue App: Zeile hier + Symbol <id>.webp +
 // Schlüssel `wa.<id>` (Kurzzeile) in i18n.ts und allen src/locales/*.ts.
+// Ganz oben steht in jeder App das Webportal WELLapps (eigene `url` statt
+// Store-Link, gleich für iOS und Android).
 const ICONS = import.meta.glob('../assets/wellapps/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 
 interface WellApp {
@@ -16,9 +18,11 @@ interface WellApp {
   nameKey?: string;
   ios: string;       // App-Store-ID
   android: string;   // Android-Paket
+  url?: string;      // fester Link statt Store (z. B. Webportal), gilt für alle Plattformen
 }
 
 const APPS: WellApp[] = [
+  { id: 'wellapps', name: 'WELLapps', ios: '', android: '', url: 'https://wellapps.app/' },
   { id: 'fixthemix', name: 'FixTheMix', ios: '6818787934', android: 'at.gallab.fixthemix' },
   { id: 'anigosha', name: 'Anigosha', ios: '6797757350', android: 'at.gallab.animequiz' },
   { id: 'swaply', name: 'Swaply', ios: '6787695557', android: 'at.gallab.swaply' },
@@ -36,6 +40,7 @@ function isIOS(): boolean {
 }
 
 function storeUrl(app: WellApp): string {
+  if (app.url) return app.url;
   return isIOS()
     ? `https://apps.apple.com/app/id${app.ios}`
     : `https://play.google.com/store/apps/details?id=${app.android}`;

@@ -167,6 +167,7 @@ const pack: LocalePack = {
   "set.adConsent": "Consentimento de anúncios (GDPR)",
   "set.adConsentBtn": "Alterar",
   "wa.title": "Mais da WellApps",
+  "wa.wellapps": "Todos os nossos jogos grátis no navegador",
   "wa.fixthemix": "Organize cores no bar de sucos",
   "wa.anigosha": "Quiz de anime e duelos",
   "wa.swaply": "Troque maus hábitos por bons",

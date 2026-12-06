@@ -167,6 +167,7 @@ const pack: LocalePack = {
   "set.adConsent": "広告の同意設定（GDPR）",
   "set.adConsentBtn": "変更",
   "wa.title": "WellAppsの他のアプリ",
+  "wa.wellapps": "すべてのゲームをブラウザで無料プレイ",
   "wa.fixthemix": "ジュースバーで色を仕分けるパズル",
   "wa.anigosha": "アニメクイズ＆対戦",
   "wa.swaply": "悪い習慣を良い習慣に置きかえる",

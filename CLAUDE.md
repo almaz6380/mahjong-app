@@ -481,6 +481,8 @@ verpackt mit Capacitor für iOS und Android. Sprache im Projekt/mit dem Nutzer: 
   kein Tracking der Klicks.
 - Links: iOS (nativ oder iPhone/iPad-Browser) → `apps.apple.com/app/id…`, sonst Play. Geöffnet über
   `openExternal` (`src/ui/external.ts`, `window.open` wie die Rechtslinks).
+- Erster Eintrag in jeder App (seit 6.12.2026): **WELLapps**, das Webportal mit allen Spielen gratis im
+  Browser — eigenes Feld `url` (`https://wellapps.app/`) statt Store-Link, gleich für iOS und Android.
 - App ergänzen: Zeile in `APPS`, Symbol `<id>.webp`, Kurzzeile `wa.<id>` in `src/i18n.ts` UND allen fünf
   `src/locales/*.ts`. „WellApps" und App-Namen bleiben unübersetzt (Ausnahme `wa.weltgeschichte.name`).
 - Dieselbe Liste wird in allen sieben Apps gepflegt (hier fehlt nur der eigene Eintrag `mahjong`) —

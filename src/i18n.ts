@@ -262,6 +262,7 @@ const D: Record<string, Entry> = {
   'set.adConsentBtn': { de: 'Ändern', en: 'Change' },
   // „Mehr von WellApps" (src/ui/WellApps.tsx) — „WellApps" wird nie übersetzt
   'wa.title': { de: 'Mehr von WellApps', en: 'More from WellApps' },
+  'wa.wellapps': { de: 'Alle unsere Spiele gratis im Browser', en: 'All our games free in your browser' },
   'wa.fixthemix': { de: 'Farben sortieren in der Saftbar', en: 'Colour sorting at the juice bar' },
   'wa.anigosha': { de: 'Anime-Quiz & Duelle', en: 'Anime quiz & duels' },
   'wa.swaply': { de: 'Schlechte Gewohnheiten tauschen', en: 'Swap bad habits for good ones' },
