@@ -1372,6 +1372,12 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **06.12.2026 — v1.13.0 (Android vc38 / iOS Build 44): mehr freiwillige Videos** (Josefs „ja“). Pagode und
+  Feste fragen bei Tipp/Mischen „Münzen oder Video“ (`FigureRound` → `payOrWatch`), Münzen verdoppeln und
+  Gratis-Münzen im Shop 5 statt 3 Mal am Tag. Anlass: Google-Ads-Kampagne „Mahjong Android Welt“ (0,38 €
+  je Installation) trägt sich bei ein paar Cent Werbeeinnahmen je Spieler nicht; läuft bis 13.12., dann Pause.
+  **Android vc38 an alle** (`android-release` 47654221371), **iOS Build 44 eingereicht** (reviewSubmission
+  `7b9f965f-2327-45df-a8a0-3cbb5460dd15`), Web + github.io (`index-mqJvRTw7.js`). 1.12.0 war vorher freigegeben.
 - **03.12.2026 — v1.12.0 (Android vc37 / iOS Build 43): Spielstand-Code** (Josefs „ja, 1.12 raus“).
   Web + github.io + Android sofort. **iOS: 1.11 (Build 42) wird übersprungen** — nach der 1.10-Freigabe
   wird direkt 1.12.0/43 mit `store/whatsnew-1.12.0-ios.json` (1.11 + 1.12) eingereicht.
