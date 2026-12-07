@@ -14,7 +14,7 @@ import emblemShield from './assets/emblem-shield.webp'
 import symbolZhong from './assets/symbol-zhong.webp'
 import { nextFact } from './game/facts'
 import { detectLang, setLanguage, factText } from './i18n'
-import { IS_PORTAL, initPortal, installPortalGuards, onPortalMute, portalLoadingStart, portalLoadingStop } from './portal'
+import { AUF_WELLAPPS, IS_PORTAL, initPortal, installPortalGuards, onPortalMute, portalLoadingStart, portalLoadingStop } from './portal'
 import { setForcedMute, installButtonSound } from './audio/sound'
 
 // Start in eine Funktion gefasst: Die Portal-Fassung wartet vorher kurz auf das
@@ -112,11 +112,11 @@ if (!IS_PORTAL) {
 
 // Besucherzählung nur im Web (Cloudflare), nie in der nativen App — siehe analytics.ts.
 import { initAnalytics } from './analytics'
-if (!IS_PORTAL) initAnalytics() // im Portal zählt das Portal; eigene Zählung wäre dort eine neue Datenweitergabe
+if (!IS_PORTAL && !AUF_WELLAPPS) initAnalytics() // im Portal zählt das Portal; eigene Zählung wäre dort eine neue Datenweitergabe
 
 // PWA-Service-Worker nur im (sicheren) Web-Kontext, nicht in der nativen App.
 import { Capacitor } from '@capacitor/core'
-if (!IS_PORTAL && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!IS_PORTAL && !AUF_WELLAPPS && !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {})
   })

@@ -25,6 +25,18 @@
 
 export const IS_PORTAL: boolean = import.meta.env.VITE_PORTAL === 'crazygames';
 
+// WELLapps (wellapps.app, Josefs eigenes Spieleportal): läuft im iframe auf
+// g<ID>.wellapps.app mit strenger CSP (`default-src 'self' …`) — keine fremden
+// Server, keine nativen Plugins. Anders als IS_PORTAL ein LAUFZEIT-Schalter:
+// Hochgeladen wird der normale Web-Build (`npm run build`, dist/), Store-Apps
+// und die eigene Web-Fassung bleiben unverändert. Was er abschaltet: Duell und
+// Einladungslinks, Spielstand-Code (beides braucht den eigenen Worker), Käufe
+// (im Web nur simuliert), Mitteilungs-Schalter, Cloudflare-Zähler, Service
+// Worker. Belohnungsvideos gibt es im Web nicht — die Belohnung kommt wie im
+// Portal ohne Anzeigen sofort, Knöpfe sagen dann „Abholen" statt „Video ansehen".
+export const AUF_WELLAPPS: boolean =
+  !IS_PORTAL && typeof location !== 'undefined' && /(^|\.)wellapps\.app$/.test(location.hostname);
+
 export type PortalReward = 'earned' | 'aborted' | 'unavailable';
 
 let sdk: any = null; // window.CrazyGames.SDK, sobald init() durch ist
@@ -46,7 +58,7 @@ export function onPortalMute(cb: (muted: boolean) => void) {
 // --- „Belohnung gratis"-Zustand für die Oberfläche --------------------------
 const freeListeners = new Set<() => void>();
 export function rewardIsFree(): boolean {
-  return IS_PORTAL && (adsOff || !sdk);
+  return AUF_WELLAPPS || (IS_PORTAL && (adsOff || !sdk));
 }
 export function subscribeRewardFree(cb: () => void): () => void {
   freeListeners.add(cb);

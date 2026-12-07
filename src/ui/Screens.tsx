@@ -12,7 +12,7 @@ import { t, LANGS, type Lang } from '../i18n';
 import { appVersionLabel } from '../appVersion';
 import { openExternal } from './external';
 import { WellApps } from './WellApps';
-import { IS_PORTAL } from '../portal';
+import { AUF_WELLAPPS, IS_PORTAL } from '../portal';
 import { pt } from '../portal/texts';
 import { requestReward, type RewardOutcome } from '../ads/admob';
 import { rewardFailText } from './reward';
@@ -133,7 +133,7 @@ export function SettingsScreen({
           </button>
         </div>
         {/* Mitteilungen gibt es nur in der installierten App — im Portal wäre der Schalter wirkungslos. */}
-        {!IS_PORTAL && (
+        {!IS_PORTAL && !AUF_WELLAPPS && (
         <div className="row">
           <span>{t('set.notify')}</span>
           <button
@@ -183,8 +183,9 @@ export function SettingsScreen({
             </button>
           </div>
         )}
-        {/* Spielstand-Code (seit 1.12) — im Portal nicht: dort speichert das Portal. */}
-        {!IS_PORTAL && <SaveCodeSection progress={progress} replaceProgress={replaceProgress} />}
+        {/* Spielstand-Code (seit 1.12) — im Portal nicht: dort speichert das Portal.
+            Auf WELLapps nicht: braucht den eigenen Worker (fremder Server). */}
+        {!IS_PORTAL && !AUF_WELLAPPS && <SaveCodeSection progress={progress} replaceProgress={replaceProgress} />}
         <div className="row">
           <span>{t('set.reset')}</span>
           <button className="small-btn danger" onClick={() => setConfirm(true)}>
@@ -641,7 +642,8 @@ function StoreShop({
           <span><Icon name="coin" /> {progress.coins}</span>
         </div>
         <FreeCoinsRow progress={progress} claimShopVideo={claimShopVideo} />
-        {PRODUCTS.map((p) => {
+        {/* WELLapps: keine Käufe (im Browser wären sie nur simuliert). */}
+        {!AUF_WELLAPPS && PRODUCTS.map((p) => {
           const already = p.removesAds && progress.removeAds;
           return (
             <div className="row" key={p.id}>
@@ -678,7 +680,7 @@ function StoreShop({
             </button>
           </div>
         )}
-        <p className="credit">{t('shop.support')}</p>
+        {!AUF_WELLAPPS && <p className="credit">{t('shop.support')}</p>}
       </div>
 
       {msg && (

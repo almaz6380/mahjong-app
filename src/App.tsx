@@ -62,7 +62,7 @@ import gameMore from './assets/game-more.webp';
 import { Sakura } from './ui/Sakura';
 import { setAmbientLevel } from './ui/SumiE';
 import type { PlacedTile } from './game/engine';
-import { IS_PORTAL, setGameplay } from './portal';
+import { AUF_WELLAPPS, IS_PORTAL, setGameplay } from './portal';
 
 type Screen = 'menu' | 'play' | 'daily' | 'mahjong4' | 'settings' | 'howto' | 'themes' | 'achievements' | 'stats' | 'shop' | 'modes' | 'memory' | 'merge' | 'sudoku' | 'match3' | 'tilematch' | 'blitz' | 'dimensions' | 'connect' | 'lawine' | 'riichi' | 'zen' | 'pagoda' | 'album' | 'festival' | 'duel' | 'worlds' | 'replay';
 
@@ -497,7 +497,7 @@ export default function App() {
 
   const gameItems: GameItem[] = [
     { id: 'solitaire', icon: <img className="game-img" src={gameSolitaire} alt="" />, name: t('hub.solitaire'), sub: canResume ? t('hub.resume', { n: resume!.level }) : t('hub.solitaire.sub', { n: progress.level }), onClick: canResume ? startResume : startFresh },
-    { id: 'duel', icon: <img className="game-img" src={gameDuel} alt="" />, name: t('duel.title'), sub: t('hub.duel.sub'), onClick: () => setScreen('duel') },
+    { id: 'duel', icon: <img className="game-img" src={gameDuel} alt="" />, name: t('duel.title'), sub: AUF_WELLAPPS ? t('duel.playAi') : t('hub.duel.sub'), onClick: () => setScreen('duel') },
     { id: 'connect', icon: <img className="game-img" src={gameConnect} alt="" />, name: t('menu.connect'), sub: t('hub.connect.sub'), badge: connectLevel > 1 ? t('hub.lv', { n: connectLevel }) : undefined, onClick: () => setScreen('connect') },
     { id: 'lawine', icon: <img className="game-img" src={gameLawine} alt="" />, name: t('menu.lawine'), sub: t('hub.lawine.sub'), badge: lawineLevel > 1 ? t('hub.lv', { n: lawineLevel }) : undefined, onClick: () => setScreen('lawine') },
     { id: 'm4', icon: <img className="game-img" src={gameM4} alt="" />, name: t('menu.m4'), sub: t('hub.m4.sub'), onClick: () => setScreen('mahjong4') },

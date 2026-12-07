@@ -8,7 +8,7 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { normalizeCode } from './protocol';
-import { IS_PORTAL } from '../portal';
+import { AUF_WELLAPPS, IS_PORTAL } from '../portal';
 
 export function codeFromUrl(raw: string): string | null {
   try {
@@ -27,7 +27,7 @@ export function consumeInviteCode(): string | null {
   if (typeof window === 'undefined') return null;
   // Portal-Fassung hat kein Duell (eigener Server, Einladungslinks auf die
   // eigene Seite — beides dort nicht erlaubt). Die Adresse gehört dem Portal.
-  if (IS_PORTAL) return null;
+  if (IS_PORTAL || AUF_WELLAPPS) return null;
   const code = codeFromUrl(window.location.href);
   if (code) {
     try {

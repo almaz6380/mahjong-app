@@ -7,7 +7,7 @@ import { IS_PORTAL, rewardIsFree, subscribeRewardFree } from '../portal';
 
 const nie = () => () => {};
 
-/** true = Belohnungen gibt es gerade ohne Video (nur Portal-Fassung). */
+/** true = Belohnungen gibt es gerade ohne Video (Portal-Fassung, WELLapps). */
 export function useRewardFree(): boolean {
   return useSyncExternalStore(IS_PORTAL ? subscribeRewardFree : nie, rewardIsFree, rewardIsFree);
 }

@@ -14,6 +14,7 @@ import { getIdentity, rerollName, type DuelIdentity } from '../../duel/identity'
 import { DuelSession } from '../../duel/session';
 import { DuelSolitaire } from './DuelSolitaire';
 import { DuelRiichi } from './DuelRiichi';
+import { AUF_WELLAPPS } from '../../portal';
 
 /** Ohne Gegner nach so langer Zeit die Ausweichmöglichkeit anbieten. */
 const QUEUE_FALLBACK_MS = 30000;
@@ -328,6 +329,18 @@ export function DuelScreen({ addCoins, onResult, initialCode, onOpenRiichi, onEx
   }
 
   // ---- Menü ----------------------------------------------------------------
+  // WELLapps: Der Duell-Server ist dort per CSP gesperrt — es bleibt nur das
+  // Solitaire-Duell gegen die KI (läuft komplett im Browser).
+  if (AUF_WELLAPPS)
+    return (
+      <div className="app screen">
+        <ScreenHeader title={t('duel.title')} onBack={leave} />
+        <div className="screen-body duel-hub">
+          <p className="duel-rules">{t('duel.rulesSolitaire')}</p>
+          <button className="big-btn" onClick={vsAi} disabled={!me}><span className="btn-ico"><Glyph name="bot" size={18} /> {t('duel.playAi')}</span></button>
+        </div>
+      </div>
+    );
   return (
     <div className="app screen">
       <ScreenHeader title={t('duel.title')} onBack={leave} />
