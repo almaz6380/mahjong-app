@@ -37,9 +37,10 @@
   "previews": {},
   "assets": {
     "directory": "./dist",
-    // /links liefert links.html, /privacy liefert privacy.html (Standard-html_handling);
-    // alles andere, was keine Datei ist, bekommt index.html.
-    "not_found_handling": "single-page-application",
+    // /links liefert links.html, /privacy liefert privacy.html (Standard-html_handling).
+    // Seit 07.12.2026 kein SPA-Fallback mehr: Was keine Datei ist, geht an den Worker, der
+    // Seitenaufrufe auf WELLapps umleitet (die Startseite selbst leitet public/_redirects um).
+    "not_found_handling": "none",
     // Ohne das bekäme ein Aufruf von /api/duel/... die index.html statt des Servers.
     // /duell/* = Einladungslinks (Weiterleitung), /.well-known/* = App-Verknüpfung.
     "run_worker_first": ["/api/*", "/duell/*", "/.well-known/*"]

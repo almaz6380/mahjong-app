@@ -32,6 +32,9 @@ export interface Env {
 const IOS_APP_ID = 'JU8STVD4SJ.com.mahjongroyale.app';
 const ANDROID_PACKAGE = 'com.mahjongroyale.app';
 
+/** Web-Fassung des Spiels liegt seit 07.12.2026 auf WELLapps (mit AdSense). */
+const WELLAPPS_URL = 'https://wellapps.app/spiel/5';
+
 /** Ein Raum, in dem nie gespielt wurde, verfällt nach dieser Zeit. */
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
 
@@ -160,7 +163,17 @@ export default {
       return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
     }
 
-    if (!path.startsWith('/api/duel/')) return new Response('Not found', { status: 404 });
+    if (!path.startsWith('/api/duel/')) {
+      // Web-Fassung → WELLapps (07.12.2026). Hier landen nur Pfade ohne passende Datei
+      // (früher SPA-Fallback auf index.html). Seitenaufrufe ohne Dateiendung umleiten,
+      // alles andere (robots.txt, favicon.ico, /api/…, /.well-known/…) bleibt 404.
+      const last = path.slice(path.lastIndexOf('/') + 1);
+      if ((req.method === 'GET' || req.method === 'HEAD') && !last.includes('.') &&
+          !path.startsWith('/api/') && !path.startsWith('/.well-known/')) {
+        return Response.redirect(WELLAPPS_URL, 302);
+      }
+      return new Response('Not found', { status: 404 });
+    }
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
     if (path === '/api/duel/create' && req.method === 'POST') {

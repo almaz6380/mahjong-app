@@ -1,3 +1,10 @@
 # Deutsche Kurzadressen (früher Rewrites in vercel.json)
 /datenschutz /privacy 301
 /nutzungsbedingungen /terms 301
+
+# Web-Fassung des Spiels → WELLapps (Josefs Freigabe 07.12.2026). 302, damit umkehrbar.
+# Nur die Spiel-Startseite; Rechtstexte, /links, app-ads.txt, Bilder usw. bleiben.
+# Unbekannte Pfade (früher SPA-Fallback auf index.html) leitet worker/index.ts um.
+# Die nativen Apps lesen diese Datei nicht; CrazyGames- und github.io-Fassung lassen sie weg.
+/ https://wellapps.app/spiel/5 302
+/index.html https://wellapps.app/spiel/5 302
