@@ -62,21 +62,42 @@ let ready = false;
 //  Die Consent-Nachricht selbst wird in AdMob konfiguriert
 //  (Datenschutz & Mitteilungen -> DSGVO); ohne veröffentlichte Nachricht
 //  meldet UMP NOT_REQUIRED und es erscheint kein Dialog.
+//
+//  Seit 09.12.2026: Anzeigen NUR nach abgeschlossener Einwilligungsabfrage und
+//  nur, wenn UMP sie erlaubt (`canRequestAds`). Schlägt die Abfrage fehl (kein
+//  Netz) oder lässt sich das Formular nicht zeigen, gibt es in dieser Sitzung
+//  keine Anzeige — vorher liefen die Anzeigen dann trotzdem an.
+//
+//  Das Plugin 6.x (mit unserem UMP-3-Patch) liefert `canRequestAds` nicht mit.
+//  UMP definiert es als „Status OBTAINED oder NOT_REQUIRED" — genau das rechnet
+//  darfAnzeigenAnfragen() nach, falls das Feld fehlt.
 // ---------------------------------------------------------------------------
-async function runConsentFlow(): Promise<void> {
+let darfAnfragen = false;
+
+export function darfAnzeigenAnfragen(info: { canRequestAds?: boolean; status?: string } | null | undefined): boolean {
+  if (!info) return false;
+  if (typeof info.canRequestAds === 'boolean') return info.canRequestAds;
+  return info.status === 'OBTAINED' || info.status === 'NOT_REQUIRED';
+}
+
+async function holeEinwilligungsInfo(): Promise<any> {
   try {
-    const info = await AdMob.requestConsentInfo();
-
-    // Der iOS-Tracking-Dialog (ATT) folgt in initAds() direkt nach diesem
-    // Consent — siehe ensureTrackingAuthorization().
-
-    if (info.isConsentFormAvailable && info.status === 'REQUIRED') {
-      await AdMob.showConsentForm();
-    }
+    return await AdMob.requestConsentInfo();
   } catch (e) {
-    // Kein Netz o.ä.: Ads laufen dann ohne personalisierte Einwilligung an;
-    // UMP fragt beim nächsten Start erneut.
-    console.warn('Consent-Flow fehlgeschlagen:', e);
+    // Kein Netz o.ä.: dann keine Anzeige in dieser Sitzung.
+    console.warn('Consent-Status nicht lesbar:', e);
+    return null;
+  }
+}
+
+async function zeigeEinwilligungsFormular(info: any): Promise<any> {
+  try {
+    const ergebnis = await AdMob.showConsentForm();
+    return { ...info, ...(ergebnis ?? {}) };
+  } catch (e) {
+    // Formular ging nicht auf: Status bleibt REQUIRED -> keine Anzeige.
+    console.warn('Consent-Formular fehlgeschlagen:', e);
+    return info;
   }
 }
 
@@ -89,11 +110,13 @@ export async function changeAdConsent(): Promise<void> {
   if (!ready) return;
   try {
     await AdMob.resetConsentInfo();
-    const info = await AdMob.requestConsentInfo();
+    let info = await AdMob.requestConsentInfo();
     if (info.isConsentFormAvailable) {
-      await AdMob.showConsentForm();
+      info = await zeigeEinwilligungsFormular(info);
     }
+    darfAnfragen = darfAnzeigenAnfragen(info);
   } catch (e) {
+    darfAnfragen = false;
     console.warn('Consent-Änderung fehlgeschlagen:', e);
   }
 }
@@ -155,12 +178,22 @@ export async function initAds(): Promise<void> {
   AdMob = mod.AdMob;
   RewardAdPluginEvents = mod.RewardAdPluginEvents;
 
-  await runConsentFlow();
+  // ⚠ iOS-Falle im Plugin: `showConsentForm` braucht die ViewController-
+  // Referenz, die erst `initialize()` setzt (sonst „No ViewController"). Auf
+  // iOS deshalb: Status holen -> initialize -> Formular. Auf Android alles vor
+  // dem Start. Angefragt wird eine Anzeige in beiden Fällen erst danach.
+  const ios = Capacitor.getPlatform() === 'ios';
+  let info = await holeEinwilligungsInfo();
+  const formularNoetig = Boolean(info?.isConsentFormAvailable && info?.status === 'REQUIRED');
+  if (formularNoetig && !ios) info = await zeigeEinwilligungsFormular(info);
   // Vor initialize(): Die Abfrage muss erscheinen, bevor irgendetwas
   // gesammelt wird, das zum Tracking taugen koennte (Apple, Richtlinie 2.1).
   await ensureTrackingAuthorization();
 
   await AdMob.initialize({ initializeForTesting: USE_TEST_ADS });
+  if (formularNoetig && ios) info = await zeigeEinwilligungsFormular(info);
+  darfAnfragen = darfAnzeigenAnfragen(info);
+  if (!darfAnfragen) console.warn('UMP erlaubt (noch) keine Anzeigen — Werbung bleibt aus.');
   ready = true;
 }
 
@@ -190,7 +223,7 @@ export async function maybeShowInterstitial(level: number, totalWins: number): P
   // Portal-Fassung: Anzeigen kommen vom Portal. Wie oft, regelt es selbst
   // (höchstens alle 3 Minuten) — hier nur: nie direkt nach dem ersten Level.
   if (IS_PORTAL) return level >= 2 ? portalMidgame() : false;
-  if (!ready || adsRemoved) return false;
+  if (!ready || adsRemoved || !darfAnfragen) return false;
   if (!shouldShowInterstitial(level, totalWins)) return false;
   lastInterstitial = Date.now();
   await ensureTrackingAuthorization();
@@ -214,7 +247,7 @@ export async function maybeShowInterstitialModes(): Promise<void> {
     await portalMidgame();
     return;
   }
-  if (!ready || adsRemoved) return;
+  if (!ready || adsRemoved || !darfAnfragen) return;
   if (Date.now() - lastInterstitial < INTERSTITIAL_MIN_GAP_MS) return;
   lastInterstitial = Date.now();
   await ensureTrackingAuthorization();
@@ -258,6 +291,7 @@ let rewardInFlight = false;
 export async function requestReward(): Promise<RewardOutcome> {
   if (IS_PORTAL) return portalRewarded();
   if (!ready) return 'earned'; // Web/Dev-Fallback: Belohnung simulieren.
+  if (!darfAnfragen) return 'unavailable'; // keine Einwilligung -> keine Anzeige
   if (rewardInFlight) {
     console.warn('Rewarded-Ad läuft bereits – zweite Anfrage verworfen.');
     return 'unavailable';
