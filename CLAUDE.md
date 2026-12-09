@@ -386,7 +386,7 @@ verpackt mit Capacitor für iOS und Android. Sprache im Projekt/mit dem Nutzer: 
   (bewusst NICHT bei Revanche/Ergebnis — gegen Menschen läuft der Countdown nach Serverzeit),
   `Table4`/`RiichiTable` beim „Weiter" nach der Hand und „Zum Menü", `FigureRound.onWin` 1,2 s nach
   dem Sieg (deckt Zen/Pagode/Feste). Drosselung wie überall über `INTERSTITIAL_MIN_GAP_MS`.
-  Anzeigen nur nach abgeschlossener Einwilligung und canRequestAds (seit 09.12.2026); Plugin 6.x liefert das Feld nicht, `darfAnzeigenAnfragen()` rechnet es aus dem UMP-Status (OBTAINED/NOT_REQUIRED). iOS: Status → initialize → Formular.
+  Anzeigen nur nach abgeschlossener Einwilligung und canRequestAds (seit 09.12.2026); Plugin 6.x liefert das Feld nicht, `darfAnzeigenAnfragen()` rechnet es aus dem UMP-Status (OBTAINED/NOT_REQUIRED). iOS: Status → initialize → Formular. Formular auf iOS nur, wenn Tracking erlaubt ist: nach abgelehntem ATT kein zweites Einwilligungsfenster (Apple 5.1.1(iv)), dann keine Werbung bis zur Zustimmung in den Einstellungen.
 - **`public/app-ads.txt` — Verkäufer-Autorisierung (bares Geld).** Eine Zeile:
   `google.com, pub-8860791993288062, DIRECT, f08c47fec0942fa0`. Ohne diese Datei kaufen
   Werbetreibende, die nur bei autorisierten Verkäufern einkaufen, unser Inventar **nicht** —

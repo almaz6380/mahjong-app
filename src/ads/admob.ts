@@ -191,7 +191,16 @@ export async function initAds(): Promise<void> {
   await ensureTrackingAuthorization();
 
   await AdMob.initialize({ initializeForTesting: USE_TEST_ADS });
-  if (formularNoetig && ios) info = await zeigeEinwilligungsFormular(info);
+  // Apple 5.1.1(iv): wer die Tracking-Frage abgelehnt hat, bekommt danach
+  // KEIN zweites Einwilligungsfenster (Weltgeschichte, Ablehnung 01.12.2026).
+  // Ohne Formular bleibt der Status REQUIRED -> keine Anzeige, bis er unter
+  // Einstellungen -> Werbe-Einwilligung selbst zustimmt.
+  let attErlaubt = true;
+  if (ios) {
+    try { attErlaubt = (await AdMob.trackingAuthorizationStatus()).status === 'authorized'; }
+    catch { attErlaubt = false; }
+  }
+  if (formularNoetig && ios && attErlaubt) info = await zeigeEinwilligungsFormular(info);
   darfAnfragen = darfAnzeigenAnfragen(info);
   if (!darfAnfragen) console.warn('UMP erlaubt (noch) keine Anzeigen — Werbung bleibt aus.');
   ready = true;
