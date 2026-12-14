@@ -1387,6 +1387,11 @@ noch keine Freigabe → in Play Console (Nutzer und Berechtigungen → SA-Mail e
   pt-BR, fr, it, ja; im pbxproj als Variant-Group „InfoPlist.strings" in der Resources-Phase,
   `knownRegions` erweitert). **Build 37 als 1.6.1 neu eingereicht am 16.11.** über dieselbe
   reviewSubmission `604a7974-…` (Android unverändert vc31).
+- **14.12.2026 — v1.14.0 (Android vc39 / iOS Build 45): Capacitor 8, 4 neue Feste, App teilen (+50 Münzen/Tag),
+  neue Apps in „Mehr von WellApps“** (Josefs „ja“). **Android vc39 in Produktion an alle** (`android-release`
+  49294975440), **iOS Build 45 eingereicht** (reviewSubmission `161260e7-75de-40c4-bb04-c366fcd9c90e`). 1.13.0 war
+  vorher `READY_FOR_SALE`. ⚠ Der Android-Probelauf endete erneut mit `action_required` und 0 Jobs; Josef musste im
+  Browser „Re-run all jobs“ tippen (API-Rerun 403). Die github.io-Kopie (`mahjong/spiel/`) ist NICHT nachgezogen.
 - **06.12.2026 — v1.13.0 (Android vc38 / iOS Build 44): mehr freiwillige Videos** (Josefs „ja“). Pagode und
   Feste fragen bei Tipp/Mischen „Münzen oder Video“ (`FigureRound` → `payOrWatch`), Münzen verdoppeln und
   Gratis-Münzen im Shop 5 statt 3 Mal am Tag. Anlass: Google-Ads-Kampagne „Mahjong Android Welt“ (0,38 €
