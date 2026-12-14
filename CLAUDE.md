@@ -473,6 +473,14 @@ verpackt mit Capacitor für iOS und Android. Sprache im Projekt/mit dem Nutzer: 
   puppeteer mit überschriebenem `navigator.language` (alle 7 Sprachen am Play-Knopf verifiziert).
 - Persistenz via `@capacitor/preferences` (`src/progress.ts`)
 
+## „App teilen“ (seit 1.14)
+
+Shop → „App teilen“: Teilen-Menü mit `https://mahjong.almaz6380.workers.dev/links` (`src/game/shareApp.ts`),
+danach **50 Münzen einmal am Tag** (`SHARE_COINS`, `progress.shareRewardDate`, `claimShareReward`).
+Belohnt wird nur das Teilen selbst, nie eine Installation oder Bewertung (Store-Regeln). Ohne
+Teilen-Menü (Desktop-Browser) wird der Link kopiert und ebenfalls belohnt. Nicht im Portal.
+Feste seit 1.14: 11 (neu Schneefest, Karpfenfest, Regenzeit, Schildkrötenfest).
+
 ## „Mehr von WellApps" (Querverweise auf die anderen eigenen Apps, seit 23.11.2026)
 
 - Sitzt in den Einstellungen über „Rechtliches": `src/ui/WellApps.tsx` (Liste `APPS` + Komponente),
@@ -622,12 +630,17 @@ Covern, im Ladebild und auf der Startseite der Portal-Fassung (`.hb-tag`); in de
 
 **Nicht geprüft:** das Verhalten im echten Portal-Rahmen (Vorschau im Entwickler-Bereich) und Safari.
 
-## WICHTIG: patch-package
+## Capacitor 8 (seit 1.14, 14.12.2026)
 
-`patches/@capacitor-community+admob+6.2.0.patch` ist eine echte UMP-3.x-Portierung (GDPR-Consent).
-**Niemals entfernen** (postinstall). Bei Änderung am Patch: Vercel cached node_modules → nächster
-Build bricht mit „Failed to apply patch" ab → einmalig ohne Cache deployen
-(`"build":{"env":{"VERCEL_FORCE_NO_BUILD_CACHE":"1"}}` im API-Deploy-Body).
+Capacitor 6 → 8, `@capacitor-community/admob` **fest auf 8.1.0** (8.5.x braucht `WebViewNativeUIEngine`,
+das es bei CocoaPods nicht gibt — so bei Swaply gescheitert). Der frühere UMP-Patch
+(`patches/@capacitor-community+admob+6.2.0.patch`) ist gelöscht: admob 8 spricht UMP 3 selbst.
+`patch-package` bleibt als postinstall (meldet nur „No patch files found“). `Podfile.lock` wurde gelöscht
+(sperrte Google-Mobile-Ads 11.x), der nächste iOS-Bau legt sie neu an. CI: Node 22, Java 21.
+⚠ **UIScene:** Seit Capacitor 8.5 startet die App über `SceneDelegate.swift`. iOS ruft dann
+`applicationDidBecomeActive` NICHT mehr auf — die ATT-Abfrage hängt deshalb an
+`SceneDelegate.sceneDidBecomeActive` → `AppDelegate.wurdeAktiv()`. Diese Zeile nie entfernen
+(sonst Ablehnung nach 2.1 wie bei Build 28/30). Info.plist-Kommentare beim Umzug erhalten.
 
 ## Deploy (Web)
 

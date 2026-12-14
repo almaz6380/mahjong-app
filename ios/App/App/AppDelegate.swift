@@ -42,6 +42,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
+        // ⚠ Seit Capacitor 8 / UIScene (1.14) ruft iOS diese Methode NICHT mehr auf.
+        // Der Weg laeuft jetzt ueber SceneDelegate.sceneDidBecomeActive → wurdeAktiv().
+        // Bleibt stehen, falls die App doch ohne Scenes startet (doppelt schadet nicht).
+        wurdeAktiv()
+    }
+
+    /// Wird bei jedem Aktivwerden aufgerufen (SceneDelegate bzw. oben).
+    func wurdeAktiv() {
         // Rueckfallweg: Kam die Anfrage, waehrend die App nicht aktiv war,
         // holt der naechste Vordergrund-Wechsel sie nach.
         pruefeTrackingAnfrage()
@@ -145,4 +153,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+
+    func application(_ application: UIApplication,
+                     configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+
+        let config = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
 }

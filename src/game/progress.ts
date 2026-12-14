@@ -59,6 +59,7 @@ export interface Progress {
   doublesToday: number; // seit 1.10: so oft heute (lastDoubleDate) verdoppelt, höchstens DOUBLES_PER_DAY
   shopVideoDate: string; // seit 1.10: Tag, für den shopVideoCount zählt
   shopVideoCount: number; // Gratis-Münzen-Videos im Shop an diesem Tag (höchstens SHOP_VIDEOS_PER_DAY)
+  shareRewardDate: string; // seit 1.14: Tag, an dem fürs Teilen der App zuletzt Münzen kamen
   bonusCoinsDate: string; // Tag, für den bonusCoinsToday zählt
   bonusCoinsToday: number; // heute aus Bonus-Spielen verdiente Münzen (Deckel BONUS_DAILY_CAP)
   // v1.7 Welten + Feste
@@ -129,6 +130,7 @@ const DEFAULT: Progress = {
   doublesToday: 0,
   shopVideoDate: '',
   shopVideoCount: 0,
+  shareRewardDate: '',
   bonusCoinsDate: '',
   bonusCoinsToday: 0,
   worldChests: [],
@@ -161,6 +163,14 @@ export const SHOP_VIDEO_COINS = 50;
 export function doubleAvailable(p: Progress): boolean {
   return p.lastDoubleDate !== todayStr() || p.doublesToday < DOUBLES_PER_DAY;
 }
+/** „App teilen“ (seit 1.14, Josefs Wahl 14.12.2026): 50 Münzen, einmal am Tag. Belohnt wird nur das
+ *  Teilen selbst — nie, ob jemand installiert oder bewertet (das wäre ein Anreiz für Installationen
+ *  bzw. Bewertungen und verstößt gegen Apples und Googles Regeln). */
+export const SHARE_COINS = 50;
+export function shareRewardAvailable(p: Progress): boolean {
+  return p.shareRewardDate !== todayStr();
+}
+
 /** Wie viele Gratis-Münzen-Videos heute im Shop noch gehen. */
 export function shopVideosLeft(p: Progress): number {
   return SHOP_VIDEOS_PER_DAY - (p.shopVideoDate === todayStr() ? p.shopVideoCount : 0);
@@ -320,6 +330,14 @@ export function useProgress() {
       shopVideoCount: s.shopVideoDate === today ? s.shopVideoCount + 1 : 1,
     });
     return SHOP_VIDEO_COINS;
+  }, [persist]);
+
+  /** Münzen fürs Teilen der App. Gibt die Münzen zurück (0 = heute schon geholt). */
+  const claimShareReward = useCallback((): number => {
+    const s = stateRef.current;
+    if (!s || !shareRewardAvailable(s)) return 0;
+    persist({ ...s, coins: s.coins + SHARE_COINS, shareRewardDate: todayStr() });
+    return SHARE_COINS;
   }, [persist]);
 
   // Gekaufte Münzen aus der IAP-Warteschlange gutschreiben (auch Käufe, die
@@ -763,6 +781,7 @@ export function useProgress() {
     addBonusCoins,
     markDoubleUsed,
     claimShopVideo,
+    claimShareReward,
     spendCoins,
     useBooster,
     refillBooster,

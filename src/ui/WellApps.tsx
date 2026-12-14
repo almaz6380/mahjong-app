@@ -29,6 +29,13 @@ const APPS: WellApp[] = [
   { id: 'weltgeschichte', name: 'World History', nameKey: 'wa.weltgeschichte.name', ios: '6811862606', android: 'de.almaz.weltgeschichte' },
   { id: 'watten', name: 'Watten & Schnapsen', ios: '6800774882', android: 'at.doppeldeutsch.karten' },
   { id: 'fullrep', name: 'FullRep', ios: '6788461300', android: 'at.gallab.mypeak' },
+  // Seit 1.14 (gemeinsame Liste aller Apps). Leere iOS-ID = dort noch nicht im Store, wird ausgeblendet.
+  { id: 'batak', name: 'Kahvehane Batak', ios: '6845198319', android: 'com.kahvehanebatak.app' },
+  { id: 'schach', name: 'Chess University', nameKey: 'wa.schach.name', ios: '6846095638', android: 'at.gallab.schach' },
+  { id: 'wormattack', name: 'Worm Attack', ios: '6842128809', android: 'io.github.almaz6380.wormattack' },
+  { id: 'loonpop', name: 'LoonPop', ios: '6818854983', android: 'at.gallab.loonpop' },
+  { id: 'calcumeter', name: 'Calcumeter', ios: '6821628971', android: 'com.almaz6380.calcumeter' },
+  { id: 'tagebuch', name: 'Daily Journal', ios: '', android: 'io.github.almaz6380.tagebuch' },
 ];
 
 // iOS (native App oder iPhone/iPad-Browser) → App Store, alles andere → Play.
@@ -51,7 +58,7 @@ export function WellApps() {
     <>
       <div className="stats-section">{t('wa.title')}</div>
       <div className="set-nav wellapps">
-        {APPS.map((app) => (
+        {APPS.filter((app) => app.url || (isIOS() ? app.ios : app.android)).map((app) => (
           <button key={app.id} onClick={() => openExternal(storeUrl(app))}>
             <img src={ICONS[`../assets/wellapps/${app.id}.webp`]} alt="" width={48} height={48} />
             <span className="wa-text">

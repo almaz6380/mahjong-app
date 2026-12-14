@@ -28,6 +28,15 @@ export const FESTIVALS: Festival[] = [
   { id: 'momiji', titleKey: 'fest.momiji', glyph: 'tile:season3', shapePrefix: 'raute', bonus: 50, from: [10, 5], to: [11, 30] },
   // Neujahr (Hatsumōde): der erste Schreinbesuch des Jahres — durchs Torii.
   { id: 'neujahr', titleKey: 'fest.neujahr', glyph: 'tile:season4', shapePrefix: 'tor', bonus: 50, from: [12, 10], to: [1, 20] },
+  // Seit 1.14 die letzten Lücken. Wieder nur vorhandene Grundformen (Generator unverändert).
+  // Schneefest (Yuki-matsuri): Sechseck als Schneeflocke, schließt an Neujahr an.
+  { id: 'schnee', titleKey: 'fest.schnee', glyph: 'snow', shapePrefix: 'sechseck', bonus: 50, from: [1, 21], to: [2, 9] },
+  // Karpfenfest (Kodomo no Hi, 5. Mai): Karpfen-Fahnen.
+  { id: 'karpfen', titleKey: 'fest.karpfen', glyph: 'fish', shapePrefix: 'fisch', bonus: 50, from: [4, 25], to: [5, 10] },
+  // Regenzeit (Tsuyu): Hortensienknospen im Juni.
+  { id: 'regen', titleKey: 'fest.regen', glyph: 'rain', shapePrefix: 'knospe', bonus: 50, from: [6, 11], to: [6, 30] },
+  // Schildkrötenfest: kurz zwischen Mond- und Ahornfest, die Schildkröte steht für ein langes Leben.
+  { id: 'kame', titleKey: 'fest.kame', glyph: 'turtle', shapePrefix: 'schildkroete', bonus: 50, from: [10, 2], to: [10, 4] },
 ];
 
 const key = (m: number, d: number) => m * 100 + d;

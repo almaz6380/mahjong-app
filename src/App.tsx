@@ -482,7 +482,7 @@ export default function App() {
     return <ThemesScreen progress={progress} purchaseTheme={p.purchaseTheme} selectTheme={p.selectTheme} purchaseSkin={p.purchaseSkin} selectSkin={p.selectSkin} onBack={() => setScreen('menu')} />;
   if (screen === 'achievements') return <AchievementsScreen progress={progress} onBack={() => setScreen('menu')} />;
   if (screen === 'shop')
-    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} claimShopVideo={p.claimShopVideo} onBack={() => setScreen('menu')} />;
+    return <ShopScreen progress={progress} setRemoveAds={p.setRemoveAds} claimShopVideo={p.claimShopVideo} claimShareReward={p.claimShareReward} onBack={() => setScreen('menu')} />;
 
   // --- Menü (Spiele-Hub) ---
   const canResume = !!resume && resume.level === progress.level;

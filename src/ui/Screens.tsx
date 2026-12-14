@@ -18,7 +18,8 @@ import { requestReward, type RewardOutcome } from '../ads/admob';
 import { rewardFailText } from './reward';
 import { VideoIcon, useRewardFree } from './VideoIcon';
 import { showToast } from './ToastHost';
-import { shopVideosLeft, SHOP_VIDEO_COINS } from '../game/progress';
+import { shareRewardAvailable, shopVideosLeft, SHARE_COINS, SHOP_VIDEO_COINS } from '../game/progress';
+import { shareApp } from '../game/shareApp';
 import { playCoins } from '../audio/sound';
 import { SaveCodeSection } from './SaveCode';
 
@@ -543,6 +544,32 @@ export function StatsScreen({ progress, onBack }: { progress: Progress; onBack: 
 // vorher nur im Portal). Höchstens SHOP_VIDEOS_PER_DAY am Tag, danach sagt die
 // Zeile „Morgen wieder" (nicht zu oft anbieten und das dem Spieler zeigen).
 // Zähler und Gutschrift: claimShopVideo() im Fortschritt.
+// „App teilen“ (seit 1.14): 50 Münzen einmal am Tag, nur fürs Teilen selbst (shareApp.ts).
+function ShareRow({ progress, claimShareReward }: { progress: Progress; claimShareReward: () => number }) {
+  const [busy, setBusy] = useState(false);
+  const open = shareRewardAvailable(progress);
+  const run = async () => {
+    if (busy) return;
+    setBusy(true);
+    const res = await shareApp().finally(() => setBusy(false));
+    if (res === 'cancelled') return;
+    if (res === 'copied') showToast(t('share.copied'));
+    const n = claimShareReward();
+    if (n > 0) {
+      playCoins();
+      showToast(t('share.thanks', { n }));
+    }
+  };
+  return (
+    <div className="row">
+      <span className="row-ico"><Glyph name="share" size={20} /> {t('share.row')}{open ? ` · +${SHARE_COINS}` : ''}</span>
+      <button className={'small-btn' + (open ? ' gold' : '')} onClick={run} disabled={busy}>
+        {t('share.btn')}
+      </button>
+    </div>
+  );
+}
+
 function FreeCoinsRow({ progress, claimShopVideo }: { progress: Progress; claimShopVideo: () => number }) {
   const [busy, setBusy] = useState(false);
   const free = useRewardFree();
@@ -599,6 +626,7 @@ export function ShopScreen(props: {
   progress: Progress;
   setRemoveAds: () => void;
   claimShopVideo: () => number;
+  claimShareReward: () => number;
   onBack: () => void;
 }) {
   // IS_PORTAL steht zur Bauzeit fest — die Verzweigung ist kein Hook-Verstoß.
@@ -609,11 +637,13 @@ function StoreShop({
   progress,
   setRemoveAds,
   claimShopVideo,
+  claimShareReward,
   onBack,
 }: {
   progress: Progress;
   setRemoveAds: () => void;
   claimShopVideo: () => number;
+  claimShareReward: () => number;
   onBack: () => void;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
@@ -642,6 +672,7 @@ function StoreShop({
           <span><Icon name="coin" /> {progress.coins}</span>
         </div>
         <FreeCoinsRow progress={progress} claimShopVideo={claimShopVideo} />
+        <ShareRow progress={progress} claimShareReward={claimShareReward} />
         {/* WELLapps: keine Käufe (im Browser wären sie nur simuliert). */}
         {!AUF_WELLAPPS && PRODUCTS.map((p) => {
           const already = p.removesAds && progress.removeAds;

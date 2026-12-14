@@ -14,7 +14,7 @@
 //
 // Neues Symbol: in ICONS eintragen (Name frei wählbar), sonst nichts.
 import {
-  Award, Ban, Bell, Bot, Calendar, CalendarDays, Castle, CircleCheck, Coins, Compass, Crown, Dices,
+  Award, Ban, Bell, CloudRain, Fish, Share2, Turtle, Bot, Calendar, CalendarDays, Castle, CircleCheck, Coins, Compass, Crown, Dices,
   Flame, Flower2, Frown, Gem, Gift, Globe, Handshake, Heart, Landmark, Layers, Lightbulb, Link, Link2,
   Lock, Map as MapIcon, Medal, Moon, Mountain, MountainSnow, Package, PartyPopper, RefreshCw, Rocket, Scroll,
   Shuffle, Snowflake, Sparkle, Sparkles, Star, Sun, Sword, Swords, Target, Timer, TowerControl,
@@ -23,7 +23,7 @@ import {
 import { Tile } from './Tile';
 
 const ICONS = {
-  award: Award, noads: Ban, bell: Bell, bot: Bot, calendar: Calendar, days: CalendarDays, castle: Castle,
+  award: Award, noads: Ban, rain: CloudRain, fish: Fish, share: Share2, turtle: Turtle, bell: Bell, bot: Bot, calendar: Calendar, days: CalendarDays, castle: Castle,
   check: CircleCheck, coins: Coins, compass: Compass, crown: Crown, dice: Dices, flame: Flame,
   flower: Flower2, frown: Frown, gem: Gem, gift: Gift, globe: Globe, handshake: Handshake, heart: Heart,
   landmark: Landmark, layers: Layers, bulb: Lightbulb, link: Link, chain: Link2, lock: Lock, map: MapIcon,

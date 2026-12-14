@@ -44,13 +44,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'   # AGP 8.9.1 braucht mindestens 17
+          java-version: '21'   # Capacitor 8 (AGP 8.13) braucht 21
 
       - name: Android-SDK finden
         # GitHubs Ubuntu-Rechner setzen ANDROID_HOME selbst; auf dem eigenen Mac
