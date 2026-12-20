@@ -5,7 +5,7 @@ import { msSinceLastInterstitial } from './ads/admob';
 // ===========================================================================
 //  Bewertungsanfrage (nativ, ab 1.2.0)
 // ===========================================================================
-// - Erst nach dem 10. gewonnenen Level, danach höchstens alle 90 Tage.
+// - Erst nach dem 3. gewonnenen Level (seit Gratiswerbung-Paket: 10 Siege erreichten zu wenige Spieler), danach höchstens alle 90 Tage.
 // - NIE im selben Ablauf wie ein Interstitial: Wer gerade Werbung gesehen hat,
 //   bewertet schlecht — und zwei Unterbrechungen hintereinander sind unhöflich.
 // - KEINE Belohnung dafür. Apple (5.6.1/3.2.2) und Google verbieten Anreize
@@ -15,7 +15,7 @@ import { msSinceLastInterstitial } from './ads/admob';
 // ===========================================================================
 
 const LAST_ASK_KEY = 'review.lastAsk';
-const MIN_WINS = 10;
+const MIN_WINS = 3;
 const GAP_MS = 90 * 24 * 60 * 60 * 1000;
 // Puffer, falls ein Interstitial aus einem anderen Ablauf gerade erst lief.
 const AFTER_AD_MS = 60 * 1000;

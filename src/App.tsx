@@ -5,6 +5,7 @@ import { Icon } from './ui/Icon';
 import { Table4 } from './mahjong4/ui/Table4';
 import { RiichiTable } from './mahjong4/ui/RiichiTable';
 import { GamesSheet, type GameItem } from './ui/GamesSheet';
+import { WellApps } from './ui/WellApps';
 import { DailyIcon } from './ui/DailyIcon';
 import { EventIcon } from './ui/EventIcon';
 import { RewardIcon } from './ui/RewardIcon';
@@ -81,6 +82,7 @@ export default function App() {
   const [achToast, setAchToast] = useState<Achievement | null>(null);
   const [dailyBoard, setDailyBoard] = useState<PlacedTile[] | null>(null);
   const [gamesOpen, setGamesOpen] = useState(false);
+  const [wellAppsOpen, setWellAppsOpen] = useState(false);
   const [showDailyReward, setShowDailyReward] = useState(false);
   const [questsOpen, setQuestsOpen] = useState(false);
   // Ein belohntes Video läuft gerade (Tagesbelohnung/Tagesaufgabe) — sperrt Doppeltipps.
@@ -581,9 +583,25 @@ export default function App() {
           {chestsReady > 0 && <span className="world-chip-dot" aria-label={t('worlds.chestReady')}><Glyph name="gift" size={15} /></span>}
         </button>
         <button className="allgames-btn" onClick={() => setGamesOpen(true)}>{t('home.allGames')} ›</button>
+        {/* Cross-Promo sichtbar auf der Startseite (Gratiswerbung): dieselbe
+            „Mehr von WellApps"-Liste wie in den Einstellungen, als Sheet.
+            Portal-/wellapps.app-Fassung: keine Links nach draußen. */}
+        {!IS_PORTAL && !AUF_WELLAPPS && (
+          <button className="allgames-btn" onClick={() => setWellAppsOpen(true)}>{t('wa.title')} ›</button>
+        )}
       </div>
 
       {gamesOpen && <GamesSheet items={gameItems} onClose={() => setGamesOpen(false)} />}
+      {wellAppsOpen && !IS_PORTAL && !AUF_WELLAPPS && (
+        <div className="sheet-overlay" onClick={() => setWellAppsOpen(false)}>
+          <div className="games-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-grab" />
+            <div className="games-list">
+              <WellApps />
+            </div>
+          </div>
+        </div>
+      )}
       {questsOpen && (
         <QuestsSheet
           quests={progress.quests}
